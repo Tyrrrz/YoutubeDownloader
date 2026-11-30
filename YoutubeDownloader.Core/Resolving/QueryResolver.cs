@@ -76,17 +76,17 @@ public class QueryResolver(IReadOnlyList<Cookie>? initialCookies = null) : IDisp
             return new QueryResult(QueryResultKind.Channel, $"Channel: {channel.Title}", videos);
         }
 
-        if (UserName.TryParse(query) is { } userName)
+        if (ChannelSlug.TryParse(query) is { } channelSlug)
         {
-            var channel = await _youtube.Channels.GetByUserAsync(userName, cancellationToken);
+            var channel = await _youtube.Channels.GetBySlugAsync(channelSlug, cancellationToken);
             var videos = await _youtube.Channels.GetUploadsAsync(channel.Id, cancellationToken);
 
             return new QueryResult(QueryResultKind.Channel, $"Channel: {channel.Title}", videos);
         }
 
-        if (ChannelSlug.TryParse(query) is { } channelSlug)
+        if (UserName.TryParse(query) is { } userName)
         {
-            var channel = await _youtube.Channels.GetBySlugAsync(channelSlug, cancellationToken);
+            var channel = await _youtube.Channels.GetByUserAsync(userName, cancellationToken);
             var videos = await _youtube.Channels.GetUploadsAsync(channel.Id, cancellationToken);
 
             return new QueryResult(QueryResultKind.Channel, $"Channel: {channel.Title}", videos);
