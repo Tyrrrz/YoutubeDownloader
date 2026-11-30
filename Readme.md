@@ -54,6 +54,6 @@ You can copy-paste the URL of any video, playlist, or channel and download it di
 
 ## Screenshots
 
-![list](.assets/list.png)
-![single](.assets/single.png)
-![multiple](.assets/multiple.png)
+| Active downloads | Queuing a single video | Queuing multiple videos |
+| :---: | :---: | :---: |
+| ![List](.assets/list.png) | ![Single](.assets/single.png) | ![Multiple](.assets/multiple.png) |
