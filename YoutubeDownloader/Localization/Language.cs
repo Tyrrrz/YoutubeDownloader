@@ -11,4 +11,5 @@ public enum Language
     ChineseSimplified,
     Hungarian,
     Korean,
+    Japanese,
 }
