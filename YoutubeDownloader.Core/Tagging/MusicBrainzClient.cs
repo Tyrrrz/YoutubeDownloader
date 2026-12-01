@@ -30,8 +30,8 @@ internal class MusicBrainzClient
         await ThrottleLock.WaitAsync(cancellationToken);
         var json = await Http.Client.GetJsonAsync(url, cancellationToken);
 
-        var recordingsJson =
-            json.GetPropertyOrNull("recordings")?.EnumerateArrayOrNull() ?? default;
+        var recordingsJson = json.GetPropertyOrNull("recordings")?.EnumerateArrayOrNull()
+            ?? default;
 
         foreach (var recordingJson in recordingsJson)
         {

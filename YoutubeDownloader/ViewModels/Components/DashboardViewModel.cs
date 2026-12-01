@@ -165,8 +165,7 @@ public partial class DashboardViewModel : ViewModelBase
 
             download.Status = DownloadStatus.Started;
 
-            var downloadOption =
-                download.DownloadOption
+            var downloadOption = download.DownloadOption
                 ?? await downloader.GetBestDownloadOptionAsync(
                     download.Video!.Id,
                     download.DownloadPreference!,

@@ -128,8 +128,7 @@ public static class FFmpeg
             );
 
             using var zip = ZipFile.OpenRead(archiveFilePath);
-            var entry =
-                zip.GetEntry(CliFileName)
+            var entry = zip.GetEntry(CliFileName)
                 ?? throw new InvalidOperationException(
                     $"Entry '{CliFileName}' not found in the downloaded archive."
                 );

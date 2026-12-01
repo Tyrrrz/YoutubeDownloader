@@ -9,7 +9,8 @@
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:materialStyles="clr-namespace:Material.Styles.Themes;assembly=Material.Styles"
     Name="YoutubeDownloader"
-    ActualThemeVariantChanged="Application_OnActualThemeVariantChanged">
+    ActualThemeVariantChanged="Application_OnActualThemeVariantChanged"
+>
     <Application.DataTemplates>
         <framework:ViewManager />
     </Application.DataTemplates>
@@ -19,7 +20,8 @@
         <materialStyles:MaterialTheme
             BaseTheme="Light"
             PrimaryColor="Grey"
-            SecondaryColor="DeepOrange" />
+            SecondaryColor="DeepOrange"
+        />
         <materialIcons:MaterialIconStyles />
         <dialogHostAvalonia:DialogHostStyles />
 
@@ -89,8 +91,14 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
 
             <Style Selector="^ /template/ ItemsControl#PART_SnackbarHostItemsContainer materialControls|Card">
-                <Setter Property="Background" Value="{DynamicResource MaterialDarkBackgroundBrush}" />
-                <Setter Property="Foreground" Value="{DynamicResource MaterialDarkForegroundBrush}" />
+                <Setter
+                    Property="Background"
+                    Value="{DynamicResource MaterialDarkBackgroundBrush}"
+                />
+                <Setter
+                    Property="Foreground"
+                    Value="{DynamicResource MaterialDarkForegroundBrush}"
+                />
             </Style>
 
             <Style Selector="^ /template/ ItemsControl#PART_SnackbarHostItemsContainer Button">
@@ -158,7 +166,10 @@
 
         <!--  Toggle switch  -->
         <Style Selector="ToggleSwitch">
-            <Setter Property="materialAssists:ToggleSwitchAssist.SwitchThumbOffBackground" Value="{DynamicResource ToggleBackgroundBrush}" />
+            <Setter
+                Property="materialAssists:ToggleSwitchAssist.SwitchThumbOffBackground"
+                Value="{DynamicResource ToggleBackgroundBrush}"
+            />
         </Style>
 
         <!--  Tooltip  -->
@@ -185,7 +196,8 @@
             <ControlTheme
                 x:Key="CompactTextBox"
                 BasedOn="{StaticResource {x:Type TextBox}}"
-                TargetType="{x:Type TextBox}">
+                TargetType="{x:Type TextBox}"
+            >
                 <Styles>
                     <Style Selector="TextBox">
                         <Setter Property="Height" Value="22" />

@@ -55,8 +55,7 @@ public class DialogManager : IDisposable
         IReadOnlyList<FilePickerFileType>? fileTypes = null
     )
     {
-        var topLevel =
-            Application.Current?.ApplicationLifetime?.TryGetTopLevel()
+        var topLevel = Application.Current?.ApplicationLifetime?.TryGetTopLevel()
             ?? throw new ApplicationException("Could not find the top-level visual element.");
 
         var result = await topLevel.StorageProvider.OpenFilePickerAsync(
@@ -72,8 +71,7 @@ public class DialogManager : IDisposable
         string defaultFilePath = ""
     )
     {
-        var topLevel =
-            Application.Current?.ApplicationLifetime?.TryGetTopLevel()
+        var topLevel = Application.Current?.ApplicationLifetime?.TryGetTopLevel()
             ?? throw new ApplicationException("Could not find the top-level visual element.");
 
         var file = await topLevel.StorageProvider.SaveFilePickerAsync(
@@ -90,8 +88,7 @@ public class DialogManager : IDisposable
 
     public async Task<string?> PromptDirectoryPathAsync(string defaultDirPath = "")
     {
-        var topLevel =
-            Application.Current?.ApplicationLifetime?.TryGetTopLevel()
+        var topLevel = Application.Current?.ApplicationLifetime?.TryGetTopLevel()
             ?? throw new ApplicationException("Could not find the top-level visual element.");
 
         var result = await topLevel.StorageProvider.OpenFolderPickerAsync(

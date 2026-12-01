@@ -6,7 +6,8 @@
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     Height="450"
     MinWidth="450"
-    x:DataType="dialogs:AuthSetupViewModel">
+    x:DataType="dialogs:AuthSetupViewModel"
+>
     <Grid RowDefinitions="Auto,*,Auto">
         <!--  Title  -->
         <TextBlock
@@ -14,13 +15,15 @@
             Margin="16"
             FontSize="19"
             FontWeight="Light"
-            Text="{Binding LocalizationManager.AuthenticationTitle}" />
+            Text="{Binding LocalizationManager.AuthenticationTitle}"
+        />
 
         <!--  Content  -->
         <Border
             Grid.Row="1"
             BorderBrush="{DynamicResource MaterialDividerBrush}"
-            BorderThickness="0,1">
+            BorderThickness="0,1"
+        >
             <Panel>
                 <!--  Current auth status  -->
                 <StackPanel
@@ -29,20 +32,26 @@
                     VerticalAlignment="Center"
                     IsVisible="{Binding IsAuthenticated}"
                     Orientation="Vertical"
-                    Spacing="16">
+                    Spacing="16"
+                >
                     <materialIcons:MaterialIcon
                         Width="196"
                         Height="196"
                         HorizontalAlignment="Center"
                         Foreground="{DynamicResource MaterialDividerBrush}"
-                        Kind="AccountCheck" />
+                        Kind="AccountCheck"
+                    />
 
                     <TextBlock
                         HorizontalAlignment="Center"
                         FontSize="18"
                         TextAlignment="Center"
-                        TextWrapping="Wrap">
-                        <Run FontWeight="Light" Text="{Binding LocalizationManager.AuthenticatedText}" />
+                        TextWrapping="Wrap"
+                    >
+                        <Run
+                            FontWeight="Light"
+                            Text="{Binding LocalizationManager.AuthenticatedText}"
+                        />
                     </TextBlock>
 
                     <!--  Log out  -->
@@ -53,7 +62,8 @@
                         Content="{Binding LocalizationManager.LogOutButton}"
                         FontSize="18"
                         Foreground="{DynamicResource MaterialSecondaryMidBrush}"
-                        Theme="{DynamicResource MaterialFlatButton}" />
+                        Theme="{DynamicResource MaterialFlatButton}"
+                    />
                 </StackPanel>
 
                 <!--  Placeholder  -->
@@ -64,7 +74,8 @@
                     FontSize="18"
                     IsVisible="{Binding !IsAuthenticated}"
                     Text="{Binding LocalizationManager.AuthenticationPlaceholderText}"
-                    TextWrapping="Wrap" />
+                    TextWrapping="Wrap"
+                />
 
                 <!--  Browser  -->
                 <NativeWebView
@@ -72,7 +83,8 @@
                     IsVisible="{Binding !IsAuthenticated}"
                     EnvironmentRequested="WebBrowser_OnEnvironmentRequested"
                     Loaded="WebBrowser_OnLoaded"
-                    NavigationStarted="WebBrowser_OnNavigationStarted" />
+                    NavigationStarted="WebBrowser_OnNavigationStarted"
+                />
             </Panel>
         </Border>
 
@@ -85,6 +97,7 @@
             Content="{Binding LocalizationManager.CloseButton}"
             IsCancel="True"
             IsDefault="True"
-            Theme="{DynamicResource MaterialOutlineButton}" />
+            Theme="{DynamicResource MaterialOutlineButton}"
+        />
     </Grid>
 </UserControl>

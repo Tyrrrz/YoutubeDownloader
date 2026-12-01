@@ -9,23 +9,24 @@
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     x:Name="UserControl"
     Width="500"
-    x:DataType="dialogs:DownloadSingleSetupViewModel">
+    x:DataType="dialogs:DownloadSingleSetupViewModel"
+>
     <Grid RowDefinitions="Auto,*,Auto,Auto">
         <!--  Info  -->
-        <StackPanel
-            Grid.Row="0"
-            Margin="16"
-            Orientation="Vertical"
-            Spacing="8">
+        <StackPanel Grid.Row="0" Margin="16" Orientation="Vertical" Spacing="8">
             <!--  Title  -->
             <TextBlock
                 FontSize="19"
                 Text="{Binding Video.Title}"
                 TextTrimming="CharacterEllipsis"
-                ToolTip.Tip="{Binding Video.Title}">
+                ToolTip.Tip="{Binding Video.Title}"
+            >
                 <TextBlock.ContextMenu>
                     <ContextMenu>
-                        <MenuItem Command="{Binding CopyTitleCommand}" Header="{Binding LocalizationManager.CopyMenuItem}" />
+                        <MenuItem
+                            Command="{Binding CopyTitleCommand}"
+                            Header="{Binding LocalizationManager.CopyMenuItem}"
+                        />
                     </ContextMenu>
                 </TextBlock.ContextMenu>
             </TextBlock>
@@ -37,11 +38,13 @@
                         Width="16"
                         Height="16"
                         BorderThickness="1"
-                        Kind="UserOutline" />
+                        Kind="UserOutline"
+                    />
                     <TextBlock
                         FontWeight="Light"
                         Text="{Binding Video.Author.Title}"
-                        TextTrimming="CharacterEllipsis" />
+                        TextTrimming="CharacterEllipsis"
+                    />
                 </StackPanel>
 
                 <!--  Duration  -->
@@ -50,11 +53,13 @@
                         Width="16"
                         Height="16"
                         BorderThickness="1"
-                        Kind="ClockOutline" />
+                        Kind="ClockOutline"
+                    />
                     <TextBlock
                         FontWeight="Light"
                         Text="{Binding Video.Duration, TargetNullValue=Live}"
-                        TextTrimming="CharacterEllipsis" />
+                        TextTrimming="CharacterEllipsis"
+                    />
                 </StackPanel>
             </StackPanel>
         </StackPanel>
@@ -63,7 +68,8 @@
         <Border
             Grid.Row="1"
             BorderBrush="{DynamicResource MaterialDividerBrush}"
-            BorderThickness="0,1">
+            BorderThickness="0,1"
+        >
             <Image asyncImageLoader:ImageLoader.Source="{Binding Video, Converter={x:Static converters:VideoToHighestQualityThumbnailUrlStringConverter.Instance}}" />
         </Border>
 
@@ -75,19 +81,29 @@
             DockPanel.Dock="Left"
             ItemsSource="{Binding AvailableDownloadOptions}"
             SelectedItem="{Binding SelectedDownloadOption}"
-            Theme="{DynamicResource MaterialFilledComboBox}">
+            Theme="{DynamicResource MaterialFilledComboBox}"
+        >
             <ComboBox.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Spacing="2">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <!--  Video quality / audio-only label  -->
-                            <TextBlock Classes.audioOnly="{Binding IsAudioOnly}" FontWeight="SemiBold">
+                            <TextBlock
+                                Classes.audioOnly="{Binding IsAudioOnly}"
+                                FontWeight="SemiBold"
+                            >
                                 <TextBlock.Styles>
                                     <Style Selector="TextBlock">
-                                        <Setter Property="Text" Value="{Binding VideoQuality, Mode=OneWay}" />
+                                        <Setter
+                                            Property="Text"
+                                            Value="{Binding VideoQuality, Mode=OneWay}"
+                                        />
 
                                         <Style Selector="^.audioOnly">
-                                            <Setter Property="Text" Value="{Binding #UserControl.DataContext.LocalizationManager.AudioLabel}" />
+                                            <Setter
+                                                Property="Text"
+                                                Value="{Binding #UserControl.DataContext.LocalizationManager.AudioLabel}"
+                                            />
                                         </Style>
                                     </Style>
                                 </TextBlock.Styles>
@@ -99,11 +115,13 @@
                                 BorderBrush="{DynamicResource MaterialDividerBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8"
-                                IsVisible="{Binding IsVideoUpscaled}">
+                                IsVisible="{Binding IsVideoUpscaled}"
+                            >
                                 <TextBlock
                                     FontSize="11"
                                     FontWeight="Medium"
-                                    Text="{Binding #UserControl.DataContext.LocalizationManager.UpscaledLabel}" />
+                                    Text="{Binding #UserControl.DataContext.LocalizationManager.UpscaledLabel}"
+                                />
                             </Border>
                         </StackPanel>
 
@@ -115,17 +133,15 @@
         </ComboBox>
 
         <!--  Buttons  -->
-        <UniformGrid
-            Grid.Row="3"
-            Margin="8"
-            Columns="2">
+        <UniformGrid Grid.Row="3" Margin="8" Columns="2">
             <!--  Download  -->
             <Button
                 Margin="8"
                 Command="{Binding ConfirmCommand}"
                 Content="{Binding LocalizationManager.DownloadButton}"
                 IsDefault="True"
-                Theme="{DynamicResource MaterialOutlineButton}" />
+                Theme="{DynamicResource MaterialOutlineButton}"
+            />
 
             <!--  Cancel  -->
             <Button
@@ -133,7 +149,8 @@
                 Command="{Binding CloseCommand}"
                 Content="{Binding LocalizationManager.CancelButton}"
                 IsCancel="True"
-                Theme="{DynamicResource MaterialOutlineButton}" />
+                Theme="{DynamicResource MaterialOutlineButton}"
+            />
         </UniformGrid>
     </Grid>
 </UserControl>

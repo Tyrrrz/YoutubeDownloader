@@ -9,7 +9,8 @@
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     x:Name="UserControl"
     Width="500"
-    x:DataType="dialogs:DownloadMultipleSetupViewModel">
+    x:DataType="dialogs:DownloadMultipleSetupViewModel"
+>
     <Grid RowDefinitions="Auto,*,Auto,Auto">
         <!--  Title  -->
         <TextBlock
@@ -17,10 +18,14 @@
             Margin="16"
             FontSize="19"
             Text="{Binding Title}"
-            TextTrimming="CharacterEllipsis">
+            TextTrimming="CharacterEllipsis"
+        >
             <TextBlock.ContextMenu>
                 <ContextMenu>
-                    <MenuItem Command="{Binding CopyTitleCommand}" Header="{Binding LocalizationManager.CopyMenuItem}" />
+                    <MenuItem
+                        Command="{Binding CopyTitleCommand}"
+                        Header="{Binding LocalizationManager.CopyMenuItem}"
+                    />
                 </ContextMenu>
             </TextBlock.ContextMenu>
         </TextBlock>
@@ -29,16 +34,24 @@
         <Border
             Grid.Row="1"
             BorderBrush="{DynamicResource MaterialDividerBrush}"
-            BorderThickness="0,1">
+            BorderThickness="0,1"
+        >
             <ListBox
                 ItemsSource="{Binding AvailableVideos}"
                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                 SelectedItems="{Binding SelectedVideos}"
-                SelectionMode="Multiple,Toggle">
+                SelectionMode="Multiple,Toggle"
+            >
                 <ListBox.ContextMenu>
                     <ContextMenu>
-                        <MenuItem Command="{Binding SelectAllCommand}" Header="{Binding LocalizationManager.SelectAllMenuItem}" />
-                        <MenuItem Command="{Binding DeselectAllCommand}" Header="{Binding LocalizationManager.DeselectAllMenuItem}" />
+                        <MenuItem
+                            Command="{Binding SelectAllCommand}"
+                            Header="{Binding LocalizationManager.SelectAllMenuItem}"
+                        />
+                        <MenuItem
+                            Command="{Binding DeselectAllCommand}"
+                            Header="{Binding LocalizationManager.DeselectAllMenuItem}"
+                        />
                     </ContextMenu>
                 </ListBox.ContextMenu>
                 <ListBox.Styles>
@@ -56,20 +69,23 @@
                                 Grid.Column="0"
                                 Width="48"
                                 Height="48"
-                                asyncImageLoader:ImageLoader.Source="{Binding Converter={x:Static converters:VideoToLowestQualityThumbnailUrlStringConverter.Instance}}" />
+                                asyncImageLoader:ImageLoader.Source="{Binding Converter={x:Static converters:VideoToLowestQualityThumbnailUrlStringConverter.Instance}}"
+                            />
 
                             <!--  Info  -->
                             <StackPanel
                                 Grid.Column="1"
                                 Margin="8,0,0,0"
                                 Orientation="Vertical"
-                                Spacing="8">
+                                Spacing="8"
+                            >
                                 <!--  Title  -->
                                 <TextBlock
                                     FontSize="16"
                                     Text="{Binding Title}"
                                     TextTrimming="CharacterEllipsis"
-                                    ToolTip.Tip="{Binding Title}" />
+                                    ToolTip.Tip="{Binding Title}"
+                                />
 
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <!--  Author  -->
@@ -78,11 +94,13 @@
                                             Width="16"
                                             Height="16"
                                             BorderThickness="1"
-                                            Kind="UserOutline" />
+                                            Kind="UserOutline"
+                                        />
                                         <TextBlock
                                             FontWeight="Light"
                                             Text="{Binding Author.Title}"
-                                            TextTrimming="CharacterEllipsis" />
+                                            TextTrimming="CharacterEllipsis"
+                                        />
                                     </StackPanel>
 
                                     <!--  Duration  -->
@@ -91,11 +109,13 @@
                                             Width="16"
                                             Height="16"
                                             BorderThickness="1"
-                                            Kind="ClockOutline" />
+                                            Kind="ClockOutline"
+                                        />
                                         <TextBlock
                                             FontWeight="Light"
                                             Text="{Binding Duration, TargetNullValue=Live}"
-                                            TextTrimming="CharacterEllipsis" />
+                                            TextTrimming="CharacterEllipsis"
+                                        />
                                     </StackPanel>
                                 </StackPanel>
                             </StackPanel>
@@ -107,7 +127,8 @@
                                 Height="24"
                                 Margin="8,0,0,0"
                                 IsVisible="{Binding $parent[ListBoxItem].IsSelected, Mode=OneWay}"
-                                Kind="Check" />
+                                Kind="Check"
+                            />
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
@@ -115,17 +136,15 @@
         </Border>
 
         <!--  Preferences  -->
-        <UniformGrid
-            Grid.Row="2"
-            Margin="8"
-            Columns="2">
+        <UniformGrid Grid.Row="2" Margin="8" Columns="2">
             <!--  Container preference  -->
             <ComboBox
                 Margin="8"
                 materialAssists:ComboBoxAssist.Label="{Binding LocalizationManager.ContainerLabel}"
                 ItemsSource="{Binding AvailableContainers}"
                 SelectedItem="{Binding SelectedContainer}"
-                Theme="{DynamicResource MaterialFilledComboBox}" />
+                Theme="{DynamicResource MaterialFilledComboBox}"
+            />
 
             <!--  Video quality preference  -->
             <ComboBox
@@ -134,7 +153,8 @@
                 IsEnabled="{Binding !SelectedContainer.IsAudioOnly}"
                 ItemsSource="{Binding AvailableVideoQualityPreferences}"
                 SelectedItem="{Binding SelectedVideoQualityPreference}"
-                Theme="{DynamicResource MaterialFilledComboBox}">
+                Theme="{DynamicResource MaterialFilledComboBox}"
+            >
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Converter={x:Static converters:VideoQualityPreferenceToStringConverter.Instance}}" />
@@ -144,16 +164,14 @@
         </UniformGrid>
 
         <!--  Buttons  -->
-        <UniformGrid
-            Grid.Row="3"
-            Margin="8"
-            Columns="2">
+        <UniformGrid Grid.Row="3" Margin="8" Columns="2">
             <!--  Download  -->
             <Button
                 Margin="8"
                 Command="{Binding ConfirmCommand}"
                 IsDefault="True"
-                Theme="{DynamicResource MaterialOutlineButton}">
+                Theme="{DynamicResource MaterialOutlineButton}"
+            >
                 <Button.Content>
                     <TextBlock>
                         <Run Text="{Binding LocalizationManager.DownloadButton}" />
@@ -168,7 +186,8 @@
                 Command="{Binding CloseCommand}"
                 Content="{Binding LocalizationManager.CancelButton}"
                 IsCancel="True"
-                Theme="{DynamicResource MaterialOutlineButton}" />
+                Theme="{DynamicResource MaterialOutlineButton}"
+            />
         </UniformGrid>
     </Grid>
 </UserControl>

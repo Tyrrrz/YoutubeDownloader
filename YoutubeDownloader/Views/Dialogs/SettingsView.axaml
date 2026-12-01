@@ -6,46 +6,62 @@
     xmlns:dialogs="clr-namespace:YoutubeDownloader.ViewModels.Dialogs"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     Width="380"
-    x:DataType="dialogs:SettingsViewModel">
+    x:DataType="dialogs:SettingsViewModel"
+>
     <Grid RowDefinitions="Auto,*,Auto">
         <TextBlock
             Grid.Row="0"
             Margin="16"
             FontSize="19"
             FontWeight="Light"
-            Text="{Binding LocalizationManager.SettingsTitle}" />
+            Text="{Binding LocalizationManager.SettingsTitle}"
+        />
 
         <Border
             Grid.Row="1"
             Padding="0,8"
             BorderBrush="{DynamicResource MaterialDividerBrush}"
-            BorderThickness="0,1">
-            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            BorderThickness="0,1"
+        >
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto"
+            >
                 <StackPanel Orientation="Vertical">
                     <!--  Theme  -->
                     <DockPanel
                         Margin="16,8"
                         LastChildFill="False"
-                        ToolTip.Tip="{Binding LocalizationManager.ThemeTooltip}">
-                        <TextBlock DockPanel.Dock="Left" Text="{Binding LocalizationManager.ThemeLabel}" />
+                        ToolTip.Tip="{Binding LocalizationManager.ThemeTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.ThemeLabel}"
+                        />
                         <ComboBox
                             Width="160"
                             DockPanel.Dock="Right"
                             ItemsSource="{Binding AvailableThemes}"
-                            SelectedItem="{Binding Theme}" />
+                            SelectedItem="{Binding Theme}"
+                        />
                     </DockPanel>
 
                     <!--  Language  -->
                     <DockPanel
                         Margin="16,8"
                         LastChildFill="False"
-                        ToolTip.Tip="{Binding LocalizationManager.LanguageTooltip}">
-                        <TextBlock DockPanel.Dock="Left" Text="{Binding LocalizationManager.LanguageLabel}" />
+                        ToolTip.Tip="{Binding LocalizationManager.LanguageTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.LanguageLabel}"
+                        />
                         <ComboBox
                             Width="160"
                             DockPanel.Dock="Right"
                             ItemsSource="{Binding AvailableLanguages}"
-                            SelectedItem="{Binding Language}">
+                            SelectedItem="{Binding Language}"
+                        >
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding Converter={x:Static converters:LanguageToStringConverter.Instance}}" />
@@ -58,12 +74,19 @@
                     <DockPanel
                         Margin="16,8"
                         IsVisible="{Binding IsAutoUpdateAvailable}"
-                        LastChildFill="False">
+                        LastChildFill="False"
+                    >
                         <ToolTip.Tip>
                             <TextBlock Inlines="{Binding LocalizationManager.AutoUpdateTooltip, Converter={x:Static converters:MarkdownToInlinesConverter.Instance}}" />
                         </ToolTip.Tip>
-                        <TextBlock DockPanel.Dock="Left" Text="{Binding LocalizationManager.AutoUpdateLabel}" />
-                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsAutoUpdateEnabled}" />
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.AutoUpdateLabel}"
+                        />
+                        <ToggleSwitch
+                            DockPanel.Dock="Right"
+                            IsChecked="{Binding IsAutoUpdateEnabled}"
+                        />
                     </DockPanel>
 
                     <!--  Persist authentication  -->
@@ -74,19 +97,25 @@
                         <TextBlock
                             Margin="16,8"
                             DockPanel.Dock="Left"
-                            Text="{Binding LocalizationManager.PersistAuthLabel}" />
+                            Text="{Binding LocalizationManager.PersistAuthLabel}"
+                        />
                         <ToggleSwitch
                             Margin="16,8"
                             DockPanel.Dock="Right"
-                            IsChecked="{Binding IsAuthPersisted}" />
+                            IsChecked="{Binding IsAuthPersisted}"
+                        />
                     </DockPanel>
 
                     <!--  FFmpeg path  -->
                     <DockPanel
                         Margin="16,8"
                         LastChildFill="False"
-                        ToolTip.Tip="{Binding LocalizationManager.FFmpegPathTooltip}">
-                        <TextBlock DockPanel.Dock="Left" Text="{Binding LocalizationManager.FFmpegPathLabel}" />
+                        ToolTip.Tip="{Binding LocalizationManager.FFmpegPathTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.FFmpegPathLabel}"
+                        />
                         <TextBox
                             Width="150"
                             Height="20"
@@ -94,7 +123,8 @@
                             FontSize="13"
                             PlaceholderText="{Binding LocalizationManager.FFmpegPathPlaceholderText}"
                             Text="{Binding FFmpegFilePath}"
-                            Theme="{DynamicResource CompactTextBox}">
+                            Theme="{DynamicResource CompactTextBox}"
+                        >
                             <TextBox.InnerRightContent>
                                 <StackPanel Orientation="Horizontal">
                                     <Button
@@ -102,21 +132,25 @@
                                         Command="{Binding ResetFFmpegFilePathCommand}"
                                         IsEnabled="{Binding FFmpegFilePath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                         Theme="{DynamicResource MaterialFlatButton}"
-                                        ToolTip.Tip="{Binding LocalizationManager.FFmpegPathResetTooltip}">
+                                        ToolTip.Tip="{Binding LocalizationManager.FFmpegPathResetTooltip}"
+                                    >
                                         <materialIcons:MaterialIcon
                                             Width="14"
                                             Height="14"
-                                            Kind="Close" />
+                                            Kind="Close"
+                                        />
                                     </Button>
                                     <Button
                                         Padding="4"
                                         Command="{Binding BrowseFFmpegFilePathCommand}"
                                         Theme="{DynamicResource MaterialFlatButton}"
-                                        ToolTip.Tip="{Binding LocalizationManager.FFmpegPathBrowseTooltip}">
+                                        ToolTip.Tip="{Binding LocalizationManager.FFmpegPathBrowseTooltip}"
+                                    >
                                         <materialIcons:MaterialIcon
                                             Width="14"
                                             Height="14"
-                                            Kind="FolderOpen" />
+                                            Kind="FolderOpen"
+                                        />
                                     </Button>
                                 </StackPanel>
                             </TextBox.InnerRightContent>
@@ -127,36 +161,64 @@
                     <DockPanel
                         Margin="16,8"
                         LastChildFill="False"
-                        ToolTip.Tip="{Binding LocalizationManager.InjectAltLanguagesTooltip}">
-                        <TextBlock DockPanel.Dock="Left" Text="{Binding LocalizationManager.InjectAltLanguagesLabel}" />
-                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShouldInjectLanguageSpecificAudioStreams}" />
+                        ToolTip.Tip="{Binding LocalizationManager.InjectAltLanguagesTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.InjectAltLanguagesLabel}"
+                        />
+                        <ToggleSwitch
+                            DockPanel.Dock="Right"
+                            IsChecked="{Binding ShouldInjectLanguageSpecificAudioStreams}"
+                        />
                     </DockPanel>
 
                     <!--  Inject subtitles  -->
                     <DockPanel
                         Margin="16,8"
                         LastChildFill="False"
-                        ToolTip.Tip="{Binding LocalizationManager.InjectSubtitlesTooltip}">
-                        <TextBlock DockPanel.Dock="Left" Text="{Binding LocalizationManager.InjectSubtitlesLabel}" />
-                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShouldInjectSubtitles}" />
+                        ToolTip.Tip="{Binding LocalizationManager.InjectSubtitlesTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.InjectSubtitlesLabel}"
+                        />
+                        <ToggleSwitch
+                            DockPanel.Dock="Right"
+                            IsChecked="{Binding ShouldInjectSubtitles}"
+                        />
                     </DockPanel>
 
                     <!--  Inject tags  -->
                     <DockPanel
                         Margin="16,8"
                         LastChildFill="False"
-                        ToolTip.Tip="{Binding LocalizationManager.InjectTagsTooltip}">
-                        <TextBlock DockPanel.Dock="Left" Text="{Binding LocalizationManager.InjectTagsLabel}" />
-                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShouldInjectTags}" />
+                        ToolTip.Tip="{Binding LocalizationManager.InjectTagsTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.InjectTagsLabel}"
+                        />
+                        <ToggleSwitch
+                            DockPanel.Dock="Right"
+                            IsChecked="{Binding ShouldInjectTags}"
+                        />
                     </DockPanel>
 
                     <!--  Skip existing files  -->
                     <DockPanel
                         Margin="16,8"
                         LastChildFill="False"
-                        ToolTip.Tip="{Binding LocalizationManager.SkipExistingFilesTooltip}">
-                        <TextBlock DockPanel.Dock="Left" Text="{Binding LocalizationManager.SkipExistingFilesLabel}" />
-                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShouldSkipExistingFiles}" />
+                        ToolTip.Tip="{Binding LocalizationManager.SkipExistingFilesTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.SkipExistingFilesLabel}"
+                        />
+                        <ToggleSwitch
+                            DockPanel.Dock="Right"
+                            IsChecked="{Binding ShouldSkipExistingFiles}"
+                        />
                     </DockPanel>
 
                     <!--  File name template  -->
@@ -164,26 +226,31 @@
                         <ToolTip.Tip>
                             <TextBlock Inlines="{Binding LocalizationManager.FileNameTemplateTooltip, Converter={x:Static converters:MarkdownToInlinesConverter.Instance}}" />
                         </ToolTip.Tip>
-                        <TextBlock DockPanel.Dock="Left" Text="{Binding LocalizationManager.FileNameTemplateLabel}" />
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.FileNameTemplateLabel}"
+                        />
                         <TextBox
                             Width="150"
                             Height="20"
                             DockPanel.Dock="Right"
                             FontSize="13"
                             Text="{Binding FileNameTemplate}"
-                            Theme="{DynamicResource CompactTextBox}" />
+                            Theme="{DynamicResource CompactTextBox}"
+                        />
                     </DockPanel>
 
                     <!--  Parallel limit  -->
                     <DockPanel
                         Margin="16,8"
                         LastChildFill="False"
-                        ToolTip.Tip="{Binding LocalizationManager.ParallelLimitTooltip}">
-                        <TextBlock DockPanel.Dock="Left" Text="{Binding LocalizationManager.ParallelLimitLabel}" />
-                        <StackPanel
-                            DockPanel.Dock="Right"
-                            Orientation="Horizontal"
-                            Spacing="10">
+                        ToolTip.Tip="{Binding LocalizationManager.ParallelLimitTooltip}"
+                    >
+                        <TextBlock
+                            DockPanel.Dock="Left"
+                            Text="{Binding LocalizationManager.ParallelLimitLabel}"
+                        />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
                             <TextBlock Text="{Binding ParallelLimit}" />
                             <Slider
                                 Width="150"
@@ -191,7 +258,8 @@
                                 Maximum="10"
                                 Minimum="1"
                                 TickFrequency="1"
-                                Value="{Binding ParallelLimit}" />
+                                Value="{Binding ParallelLimit}"
+                            />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
@@ -207,6 +275,7 @@
             Content="{Binding LocalizationManager.CloseButton}"
             IsCancel="True"
             IsDefault="True"
-            Theme="{DynamicResource MaterialOutlineButton}" />
+            Theme="{DynamicResource MaterialOutlineButton}"
+        />
     </Grid>
 </UserControl>
