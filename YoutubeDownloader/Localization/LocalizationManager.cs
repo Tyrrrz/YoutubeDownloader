@@ -47,6 +47,7 @@ public partial class LocalizationManager : ObservableObject, IDisposable
                     "spa" => SpanishLocalization,
                     "hun" => HungarianLocalization,
                     "kor" => KoreanLocalization,
+                    "jpn" => JapaneseLocalization,
                     "zho"
                         when CultureInfo
                             .CurrentUICulture.GetSelfAndParents()
@@ -62,6 +63,7 @@ public partial class LocalizationManager : ObservableObject, IDisposable
             Language.ChineseSimplified => ChineseSimplifiedLocalization,
             Language.Hungarian => HungarianLocalization,
             Language.Korean => KoreanLocalization,
+            Language.Japanese => JapaneseLocalization,
             _ => EnglishLocalization,
         };
 
