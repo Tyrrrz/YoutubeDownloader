@@ -160,20 +160,22 @@ jobs:
           3. YoutubeDownloader'ı normal şekilde açın.
           EOF
 
+      # The .NET app host is signed on its own, but inside a bundle macOS expects the whole bundle
+      # (including its resources) to be sealed; otherwise the app is reported as damaged.
+      # Apps without an Apple Developer ID can only be signed ad hoc.
+      - name: Sign macOS bundle (ad hoc)
+        if: ${{ startsWith(matrix.rid, 'osx-') }}
+        working-directory: YoutubeDownloader/bin/publish
+        run: |
+          codesign --force --sign - --timestamp=none YoutubeDownloader.app
+          codesign --verify --strict --verbose=2 YoutubeDownloader.app
+          codesign --display --verbose=2 YoutubeDownloader.app
+
       - name: Verify package
         run: >
           pwsh -NoProfile -File scripts/Verify-Package.ps1
           -PublishDir YoutubeDownloader/bin/publish
           -ExpectedFFmpeg "${{ matrix.bundle-ffmpeg }}"
-
-      - name: Check macOS code signatures
-        if: ${{ startsWith(matrix.rid, 'osx-') }}
-        working-directory: YoutubeDownloader/bin/publish/YoutubeDownloader.app/Contents/MacOS
-        run: |
-          for file in YoutubeDownloader ffmpeg *.dylib; do
-            [ -f "$file" ] || continue
-            codesign --verify --verbose=1 "$file"
-          done
 
       - name: Create package (Windows)
         if: ${{ startsWith(matrix.rid, 'win-') }}
@@ -200,6 +202,9 @@ jobs:
           rm -rf "$smoke_dir"
           mkdir -p "$smoke_dir/data"
           unzip -q "$PACKAGE_NAME.zip" -d "$smoke_dir/package"
+
+          # The bundle signature must survive the archive round trip
+          codesign --verify --strict --verbose=2 "$smoke_dir/package/YoutubeDownloader.app"
 
           export YOUTUBEDOWNLOADER_SETTINGS_PATH="$smoke_dir/data/"
           export YOUTUBEDOWNLOADER_ALLOW_AUTO_UPDATE=false
