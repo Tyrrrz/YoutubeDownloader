@@ -10,11 +10,11 @@ public static class AppPaths
         Environment.GetCommandLineArgs().Contains("--portable")
         || File.Exists(Path.Combine(AppContext.BaseDirectory, "portable.flag"));
     public static string DataDirectory =>
-        IsPortable
-            ? Path.Combine(AppContext.BaseDirectory, "Data")
-            : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "MrHakan",
-                "YoutubeDownloader"
-            );
+        StartOptions.Current.DataDirectoryOverride is { } overridePath ? overridePath
+        : IsPortable ? Path.Combine(AppContext.BaseDirectory, "Data")
+        : Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "MrHakan",
+            "YoutubeDownloader"
+        );
 }

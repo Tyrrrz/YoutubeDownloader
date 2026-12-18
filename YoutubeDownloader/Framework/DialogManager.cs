@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -50,6 +50,10 @@ public class DialogManager(SettingsService settings) : IDisposable
                 }
             );
 
+            // Yield to allow DialogHost to fully reset its state before
+            // another dialog is shown (e.g., when dialogs are shown sequentially)
+            await Task.Yield();
+
             cancellationToken.ThrowIfCancellationRequested();
             return dialog.DialogResult;
         }
@@ -61,13 +65,27 @@ public class DialogManager(SettingsService settings) : IDisposable
         }
     }
 
+    public async Task<string?> PromptOpenFilePathAsync(
+        IReadOnlyList<FilePickerFileType>? fileTypes = null
+    )
+    {
+        var topLevel = Application.Current?.ApplicationLifetime?.TryGetTopLevel()
+            ?? throw new ApplicationException("Could not find the top-level visual element.");
+
+        var result = await topLevel.StorageProvider.OpenFilePickerAsync(
+            new FilePickerOpenOptions { FileTypeFilter = fileTypes, AllowMultiple = false }
+        );
+
+        var file = result.FirstOrDefault();
+        return file?.TryGetLocalPath() ?? file?.Path.ToString();
+    }
+
     public async Task<string?> PromptSaveFilePathAsync(
         IReadOnlyList<FilePickerFileType>? fileTypes = null,
         string defaultFilePath = ""
     )
     {
-        var topLevel =
-            Application.Current?.ApplicationLifetime?.TryGetTopLevel()
+        var topLevel = Application.Current?.ApplicationLifetime?.TryGetTopLevel()
             ?? throw new ApplicationException("Could not find the top-level visual element.");
 
         var file = await topLevel.StorageProvider.SaveFilePickerAsync(
@@ -88,8 +106,7 @@ public class DialogManager(SettingsService settings) : IDisposable
 
     public async Task<string?> PromptDirectoryPathAsync(string defaultDirPath = "")
     {
-        var topLevel =
-            Application.Current?.ApplicationLifetime?.TryGetTopLevel()
+        var topLevel = Application.Current?.ApplicationLifetime?.TryGetTopLevel()
             ?? throw new ApplicationException("Could not find the top-level visual element.");
 
         var result = await topLevel.StorageProvider.OpenFolderPickerAsync(

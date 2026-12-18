@@ -10,22 +10,23 @@
     x:Name="UserControl"
     Width="500"
     x:DataType="dialogs:DownloadSingleSetupViewModel"
-    Loaded="UserControl_OnLoaded">
+>
     <Grid RowDefinitions="Auto,*,Auto,Auto">
         <!--  Info  -->
-        <StackPanel
-            Grid.Row="0"
-            Margin="16"
-            Orientation="Vertical">
+        <StackPanel Grid.Row="0" Margin="16" Orientation="Vertical">
             <!--  Title  -->
             <TextBlock
                 FontSize="19"
                 Text="{Binding Video.Title}"
                 TextTrimming="CharacterEllipsis"
-                ToolTip.Tip="{Binding Video.Title}">
+                ToolTip.Tip="{Binding Video.Title}"
+            >
                 <TextBlock.ContextMenu>
                     <ContextMenu>
-                        <MenuItem Command="{Binding CopyTitleCommand}" Header="{DynamicResource UiE21F935F11D7}" />
+                        <MenuItem
+                            Command="{Binding CopyTitleCommand}"
+                            Header="{DynamicResource UiE21F935F11D7}"
+                        />
                     </ContextMenu>
                 </TextBlock.ContextMenu>
             </TextBlock>
@@ -37,12 +38,14 @@
                         Width="16"
                         Height="16"
                         BorderThickness="1"
-                        Kind="UserOutline" />
+                        Kind="UserOutline"
+                    />
                     <TextBlock
                         Margin="3,0,0,0"
                         FontWeight="Light"
                         Text="{Binding Video.Author.Title}"
-                        TextTrimming="CharacterEllipsis" />
+                        TextTrimming="CharacterEllipsis"
+                    />
                 </StackPanel>
 
                 <!--  Duration  -->
@@ -51,12 +54,14 @@
                         Width="16"
                         Height="16"
                         BorderThickness="1"
-                        Kind="ClockOutline" />
+                        Kind="ClockOutline"
+                    />
                     <TextBlock
                         Margin="3,0,0,0"
                         FontWeight="Light"
                         Text="{Binding Video.Duration, TargetNullValue={DynamicResource UiB64AC05F17E6}}"
-                        TextTrimming="CharacterEllipsis" />
+                        TextTrimming="CharacterEllipsis"
+                    />
                 </StackPanel>
             </StackPanel>
         </StackPanel>
@@ -65,7 +70,8 @@
         <Border
             Grid.Row="1"
             BorderBrush="{DynamicResource MaterialDividerBrush}"
-            BorderThickness="0,1">
+            BorderThickness="0,1"
+        >
             <Image asyncImageLoader:ImageLoader.Source="{Binding Video, Converter={x:Static converters:VideoToHighestQualityThumbnailUrlStringConverter.Instance}}" />
         </Border>
 
@@ -77,7 +83,8 @@
             DockPanel.Dock="Left"
             ItemsSource="{Binding AvailableDownloadOptions}"
             SelectedItem="{Binding SelectedDownloadOption}"
-            Theme="{DynamicResource MaterialFilledComboBox}">
+            Theme="{DynamicResource MaterialFilledComboBox}"
+        >
             <ComboBox.ItemTemplate>
                 <DataTemplate>
                     <TextBlock>
@@ -85,10 +92,16 @@
                         <Run Classes.audioOnly="{Binding IsAudioOnly}">
                             <Run.Styles>
                                 <Style Selector="Run">
-                                    <Setter Property="Text" Value="{Binding VideoQuality, Mode=OneWay}" />
+                                    <Setter
+                                        Property="Text"
+                                        Value="{Binding VideoQuality, Mode=OneWay}"
+                                    />
 
                                     <Style Selector="^.audioOnly">
-                                        <Setter Property="Text" Value="{DynamicResource UiBC1B88907D3B}" />
+                                        <Setter
+                                            Property="Text"
+                                            Value="{DynamicResource UiBC1B88907D3B}"
+                                        />
                                     </Style>
                                 </Style>
                             </Run.Styles>
@@ -109,14 +122,16 @@
             Grid.Row="3"
             Margin="16,8,16,16"
             HorizontalAlignment="Right"
-            Orientation="Horizontal">
+            Orientation="Horizontal"
+        >
             <!--  Download  -->
             <Button
                 Margin="0,0,8,0"
                 Command="{Binding ConfirmCommand}"
                 Content="{DynamicResource UiADAA62FA4EDC}"
                 IsDefault="True"
-                Theme="{DynamicResource MaterialOutlineButton}" />
+                Theme="{DynamicResource MaterialOutlineButton}"
+            />
 
             <!--  Cancel  -->
             <Button
@@ -124,7 +139,8 @@
                 Command="{Binding CloseCommand}"
                 Content="{DynamicResource UiAD8D698573FC}"
                 IsCancel="True"
-                Theme="{DynamicResource MaterialOutlineButton}" />
+                Theme="{DynamicResource MaterialOutlineButton}"
+            />
         </StackPanel>
     </Grid>
 </UserControl>

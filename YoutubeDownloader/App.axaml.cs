@@ -5,7 +5,6 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Platform;
-using AvaloniaWebView;
 using Material.Styles.Themes;
 using Microsoft.Extensions.DependencyInjection;
 using YoutubeDownloader.Core.Downloading;
@@ -21,13 +20,15 @@ using YoutubeDownloader.Views;
 
 namespace YoutubeDownloader;
 
-public class App : Application, IDisposable
+public partial class App : Application, IDisposable
 {
     private readonly DisposableCollector _eventRoot = new();
 
     private readonly ServiceProvider _services;
     private readonly SettingsService _settingsService;
     private readonly MainViewModel _mainViewModel;
+
+    private bool _isDisposed;
 
     public App()
         : this(null) { }
@@ -102,13 +103,6 @@ public class App : Application, IDisposable
         Localization.Apply(_settingsService.Language);
     }
 
-    public override void RegisterServices()
-    {
-        base.RegisterServices();
-
-        AvaloniaWebViewBuilder.Initialize(config => config.IsInPrivateModeEnabled = true);
-    }
-
     private void InitializeTheme()
     {
         var actualTheme = RequestedThemeVariant?.Key switch
@@ -126,17 +120,26 @@ public class App : Application, IDisposable
 
     public override void OnFrameworkInitializationCompleted()
     {
+        // Load settings before creating the main window so that the persisted theme
+        // and language are honored right away
+        _settingsService.Load();
+        Localization.Apply(_settingsService.Language);
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
             desktop.MainWindow = new MainView { DataContext = _mainViewModel };
+
+            // Although `App.Dispose()` is invoked from `Program.Main(...)`, on some platforms
+            // (notably macOS) it may be called too late in the shutdown lifecycle. Attach an exit
+            // handler to ensure timely disposal as a safeguard.
+            desktop.Exit += (_, _) => Dispose();
+        }
+
+        // Initialize the theme for the first time; must be done after the main window is created
+        InitializeTheme();
 
         base.OnFrameworkInitializationCompleted();
 
-        // Set up custom theme colors
-        InitializeTheme();
-
-        // Load settings
-        _settingsService.Load();
-        Localization.Apply(_settingsService.Language);
         _mainViewModel.Dashboard.RestoreQueue();
     }
 
@@ -146,7 +149,21 @@ public class App : Application, IDisposable
 
     public void Dispose()
     {
+        if (_isDisposed)
+            return;
+
+        _isDisposed = true;
+
         _eventRoot.Dispose();
         _services.Dispose();
+    }
+}
+
+public partial class App
+{
+    public static void Shutdown(int exitCode = 0)
+    {
+        if (Current?.ApplicationLifetime?.TryShutdown(exitCode) != true)
+            Environment.Exit(exitCode);
     }
 }

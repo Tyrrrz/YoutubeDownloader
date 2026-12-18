@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -52,6 +52,7 @@ public class VideoDownloader(IReadOnlyList<Cookie>? initialCookies = null) : IDi
         IVideo video,
         VideoDownloadOption downloadOption,
         bool includeSubtitles = true,
+        string? ffmpegPath = null,
         IProgress<Percentage>? progress = null,
         CancellationToken cancellationToken = default,
         bool overwrite = false,
@@ -62,8 +63,9 @@ public class VideoDownloader(IReadOnlyList<Cookie>? initialCookies = null) : IDi
     )
     {
         using var output = new SafeOutputFile(filePath, overwrite, operationId);
-        var ffmpeg =
-            FFmpeg.TryGetCliFilePath() ?? throw new FileNotFoundException("FFmpeg is missing.");
+        var ffmpeg = (!string.IsNullOrWhiteSpace(ffmpegPath) ? ffmpegPath : null)
+            ?? FFmpeg.TryGetCliFilePath()
+            ?? throw new FileNotFoundException("FFmpeg is missing.");
         // Include subtitles in the output container
         var trackInfos = new List<ClosedCaptionTrackInfo>();
         if (includeSubtitles && !downloadOption.IsAudioOnly)

@@ -1,25 +1,24 @@
-﻿using System;
+using System;
 using System.Linq;
+using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.WebView.Windows.Core;
-using Microsoft.Web.WebView2.Core;
-using WebViewCore.Events;
+using Avalonia.Platform;
 using YoutubeDownloader.Framework;
+using YoutubeDownloader.Utils.Extensions;
 using YoutubeDownloader.ViewModels.Dialogs;
 
 namespace YoutubeDownloader.Views.Dialogs;
 
 public partial class AuthSetupView : UserControl<AuthSetupViewModel>
 {
-    private const string HomePageUrl = "https://www.youtube.com";
-    private static readonly string LoginPageUrl =
-        $"https://accounts.google.com/ServiceLogin?continue={Uri.EscapeDataString(HomePageUrl)}";
-
-    private CoreWebView2? _coreWebView2;
+    private static readonly Uri HomePageUri = new("https://www.youtube.com");
+    private static readonly Uri LoginPageUri = new(
+        $"https://accounts.google.com/ServiceLogin?continue={Uri.EscapeDataString(HomePageUri.AbsoluteUri)}"
+    );
 
     public AuthSetupView() => InitializeComponent();
 
-    private void NavigateToLoginPage() => WebBrowser.Url = new Uri(LoginPageUrl);
+    private void NavigateToLoginPage() => WebBrowser.Source = LoginPageUri;
 
     private void LogOutButton_OnClick(object sender, RoutedEventArgs args)
     {
@@ -29,47 +28,57 @@ public partial class AuthSetupView : UserControl<AuthSetupViewModel>
 
     private void WebBrowser_OnLoaded(object sender, RoutedEventArgs args) => NavigateToLoginPage();
 
-    private void WebBrowser_OnWebViewCreated(object sender, WebViewCreatedEventArgs args)
-    {
-        if (!args.IsSucceed)
-            return;
-
-        var platformWebView = WebBrowser.PlatformWebView as WebView2Core;
-        var coreWebView2 = platformWebView?.CoreWebView2;
-
-        if (coreWebView2 is null)
-            return;
-
-        coreWebView2.Settings.AreDefaultContextMenusEnabled = false;
-        coreWebView2.Settings.AreDevToolsEnabled = false;
-        coreWebView2.Settings.IsGeneralAutofillEnabled = false;
-        coreWebView2.Settings.IsPasswordAutosaveEnabled = false;
-        coreWebView2.Settings.IsStatusBarEnabled = false;
-        coreWebView2.Settings.IsSwipeNavigationEnabled = false;
-
-        _coreWebView2 = coreWebView2;
-    }
-
-    private async void WebBrowser_OnNavigationStarting(
+    private void WebBrowser_OnEnvironmentRequested(
         object? sender,
-        WebViewUrlLoadingEventArg args
+        WebViewEnvironmentRequestedEventArgs args
     )
     {
-        if (_coreWebView2 is null)
+        args.EnableDevTools = false;
+
+        switch (args)
+        {
+            case WindowsWebView2EnvironmentRequestedEventArgs windowsArgs:
+                windowsArgs.IsInPrivateModeEnabled = true;
+                break;
+            case AppleWKWebViewEnvironmentRequestedEventArgs appleArgs:
+                appleArgs.NonPersistentDataStore = true;
+                break;
+            case GtkWebViewEnvironmentRequestedEventArgs gtkArgs:
+                gtkArgs.EphemeralDataManager = true;
+                break;
+        }
+    }
+
+    private async void WebBrowser_OnNavigationStarted(
+        object? sender,
+        WebViewNavigationStartingEventArgs args
+    )
+    {
+        if (WebBrowser.TryGetCookieManager() is not { } cookieManager)
             return;
 
         // Reset existing browser cookies if the user is attempting to log in (again)
-        if (string.Equals(args.Url?.AbsoluteUri, LoginPageUrl, StringComparison.OrdinalIgnoreCase))
-            _coreWebView2.CookieManager.DeleteAllCookies();
-
-        // Extract the cookies after being redirected to the home page (i.e. after logging in)
         if (
-            args.Url?.AbsoluteUri.StartsWith(HomePageUrl, StringComparison.OrdinalIgnoreCase)
-            == true
+            string.Equals(
+                args.Request?.AbsoluteUri,
+                LoginPageUri.AbsoluteUri,
+                StringComparison.OrdinalIgnoreCase
+            )
         )
         {
-            var cookies = await _coreWebView2!.CookieManager.GetCookiesAsync(args.Url.AbsoluteUri);
-            DataContext.Cookies = cookies.Select(c => c.ToSystemNetCookie()).ToArray();
+            foreach (var cookie in await cookieManager.GetCookiesAsync())
+                cookieManager.DeleteCookie(cookie);
+        }
+
+        // Extract the cookies after being redirected to the home page (i.e., after logging in)
+        if (
+            args.Request is { } url
+            && string.Equals(url.Scheme, HomePageUri.Scheme, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(url.Host, HomePageUri.Host, StringComparison.OrdinalIgnoreCase)
+        )
+        {
+            var cookies = await cookieManager.GetCookiesAsync();
+            DataContext.Cookies = cookies.Where(c => c.IsApplicableFor(HomePageUri)).ToArray();
         }
     }
 }

@@ -235,13 +235,13 @@ public partial class DashboardViewModel : ViewModelBase
             AudioOnly = option?.IsAudioOnly ?? preference!.PreferredContainer.IsAudioOnly,
             Quality = preference?.PreferredVideoQuality ?? VideoQualityPreference.Highest,
             ExactQuality = option?.VideoQuality?.Label,
-            AudioLanguages =
-                option
-                    ?.StreamInfos.OfType<IAudioStreamInfo>()
-                    .Where(s => s.AudioLanguage is not null)
-                    .Select(s => s.AudioLanguage!.Value.Code)
-                    .Distinct()
-                    .ToArray() ?? [],
+            AudioLanguages = option
+                ?.StreamInfos.OfType<IAudioStreamInfo>()
+                .Where(s => s.AudioLanguage is not null)
+                .Select(s => s.AudioLanguage!.Value.Code)
+                .Distinct()
+                .ToArray()
+                ?? [],
             IncludeLanguages = _settingsService.ShouldInjectLanguageSpecificAudioStreams,
             IncludeSubtitles = _settingsService.ShouldInjectSubtitles,
             IncludeTags = _settingsService.ShouldInjectTags,

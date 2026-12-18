@@ -1,8 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.Extensions.DependencyInjection;
 using YoutubeDownloader.Core.Downloading;
-using YoutubeDownloader.Core.Utils.Extensions;
 using YoutubeDownloader.ViewModels;
 using YoutubeDownloader.ViewModels.Components;
 using YoutubeDownloader.ViewModels.Dialogs;
@@ -69,7 +68,7 @@ public class ViewModelManager(IServiceProvider services)
         viewModel.AvailableVideos = availableVideos;
 
         if (preselectVideos)
-            viewModel.SelectedVideos.AddRange(availableVideos);
+            viewModel.SelectAll();
 
         return viewModel;
     }

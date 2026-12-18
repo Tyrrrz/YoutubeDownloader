@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Input.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using YoutubeDownloader.Core.Downloading;
@@ -38,7 +39,8 @@ public partial class DownloadMultipleSetupViewModel(
     public IReadOnlyList<IVideo> FilteredVideos =>
         AvailableVideos
             ?.Where(v => v.Title.Contains(Filter ?? "", StringComparison.OrdinalIgnoreCase))
-            .ToArray() ?? [];
+            .ToArray()
+        ?? [];
 
     private static bool IsUnavailable(IVideo video) =>
         video.Title is "[Private video]" or "[Deleted video]";
@@ -51,6 +53,17 @@ public partial class DownloadMultipleSetupViewModel(
             SelectedVideos.Count,
             AvailableVideos?.Count(IsUnavailable) ?? 0
         );
+
+    [RelayCommand]
+    public void SelectAll()
+    {
+        SelectedVideos.Clear();
+        foreach (var video in AvailableVideos?.Where(v => !IsUnavailable(v)) ?? [])
+            SelectedVideos.Add(video);
+    }
+
+    [RelayCommand]
+    public void DeselectAll() => SelectedVideos.Clear();
 
     [RelayCommand]
     private void SelectVisible()
@@ -76,7 +89,12 @@ public partial class DownloadMultipleSetupViewModel(
         // Without .AsEnumerable(), the below line throws a compile-time error starting with .NET SDK v9.0.200
         Enum.GetValues<VideoQualityPreference>().AsEnumerable().Reverse().ToArray();
 
-    [RelayCommand]
+    public override Task InitializeAsync()
+    {
+        Initialize();
+        return Task.CompletedTask;
+    }
+
     private void Initialize()
     {
         var profile = settingsService.Profiles.FirstOrDefault(p =>
@@ -85,8 +103,8 @@ public partial class DownloadMultipleSetupViewModel(
         SelectedContainer = profile is not null
             ? new Container(profile.Container)
             : settingsService.LastContainer;
-        SelectedVideoQualityPreference =
-            profile?.Quality ?? settingsService.LastVideoQualityPreference;
+        SelectedVideoQualityPreference = profile?.Quality
+            ?? settingsService.LastVideoQualityPreference;
         SelectedVideos.CollectionChanged += (_, _) =>
         {
             ConfirmCommand.NotifyCanExecuteChanged();

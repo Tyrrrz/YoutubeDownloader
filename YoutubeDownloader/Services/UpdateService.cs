@@ -11,7 +11,9 @@ namespace YoutubeDownloader.Services;
 public class UpdateService(SettingsService settingsService) : IDisposable
 {
     private readonly IUpdateManager? _updateManager =
-        OperatingSystem.IsWindows() && !Program.IsDevelopmentBuild
+        OperatingSystem.IsWindows()
+        && !Program.IsDevelopmentBuild
+        && StartOptions.Current.IsAutoUpdateAllowed
             ? new UpdateManager(
                 new GithubPackageResolver(
                     Program.ProjectOwner,

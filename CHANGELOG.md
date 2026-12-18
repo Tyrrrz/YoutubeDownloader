@@ -1,5 +1,15 @@
 # Sürüm notları
 
+## 1.18.0
+
+- Ana proje (Tyrrrz/YoutubeDownloader) ile birleştirildi: .NET 11, Avalonia 12, yeni oturum açma tarayıcısı, YoutubeExplode 6.6.4, kanal çözümleme ve kalite düzeltmeleri. Kuyruk, profiller, Türkçe/İngilizce arayüz ve özel güncelleme yapısı korundu.
+- macOS: Apple Silicon (osx-arm64) ve Intel (osx-x64) için `.app` paketi, oturum açma, Anahtar Zinciri ile korunan oturum bilgisi ve dosyayı Finder'da gösterme.
+- Linux'ta da oturum açma ve şifreli oturum saklama.
+- Ayarlarda özel FFmpeg yolu; FFmpeg yoksa (Bare paketler) kullanıcı klasörüne otomatik indirme seçeneği.
+- Çoklu indirme penceresinde "Tümünü seç / Seçimi kaldır" menüsü.
+- Açık temada üst şerit düğmelerinin okunabilirliği düzeltildi; arka arkaya açılan pencerelerin görünmemesi sorunu giderildi.
+- Avalonia paket sürümleri arasındaki, uygulamanın açılışta çökmesine yol açan uyumsuzluk giderildi.
+
 ## 1.17.0
 
 - Mevcut dosyayı koruyan geçici çıktı ve güvenli değiştirme.

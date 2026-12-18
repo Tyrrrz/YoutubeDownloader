@@ -10,7 +10,7 @@
     x:Name="UserControl"
     Width="500"
     x:DataType="dialogs:DownloadMultipleSetupViewModel"
-    Loaded="UserControl_OnLoaded">
+>
     <Grid RowDefinitions="Auto,*,Auto,Auto">
         <!--  Title  -->
         <TextBlock
@@ -18,10 +18,14 @@
             Margin="16"
             FontSize="19"
             Text="{Binding Title}"
-            TextTrimming="CharacterEllipsis">
+            TextTrimming="CharacterEllipsis"
+        >
             <TextBlock.ContextMenu>
                 <ContextMenu>
-                    <MenuItem Command="{Binding CopyTitleCommand}" Header="{DynamicResource UiE21F935F11D7}" />
+                    <MenuItem
+                        Command="{Binding CopyTitleCommand}"
+                        Header="{DynamicResource UiE21F935F11D7}"
+                    />
                 </ContextMenu>
             </TextBlock.ContextMenu>
         </TextBlock>
@@ -30,106 +34,134 @@
         <Border
             Grid.Row="1"
             BorderBrush="{DynamicResource MaterialDividerBrush}"
-            BorderThickness="0,1">
+            BorderThickness="0,1"
+        >
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="12" Spacing="8">
-                    <TextBox Watermark="{DynamicResource UiC7661DA99C41}" Text="{Binding Filter}" />
+                    <TextBox
+                        PlaceholderText="{DynamicResource UiC7661DA99C41}"
+                        Text="{Binding Filter}"
+                    />
                     <TextBlock Text="{Binding SelectionSummary}" TextWrapping="Wrap" />
-                    <TextBlock Text="{DynamicResource UiC5698B3151F6}" TextWrapping="Wrap" FontSize="12" />
-                    <Button Content="{DynamicResource Ui70F58736B63E}" Command="{Binding SelectVisibleCommand}"  Theme="{DynamicResource MaterialOutlineButton}" />
+                    <TextBlock
+                        Text="{DynamicResource UiC5698B3151F6}"
+                        TextWrapping="Wrap"
+                        FontSize="12"
+                    />
+                    <Button
+                        Content="{DynamicResource Ui70F58736B63E}"
+                        Command="{Binding SelectVisibleCommand}"
+                        Theme="{DynamicResource MaterialOutlineButton}"
+                    />
                 </StackPanel>
-            <ListBox MaxHeight="320"
-                ItemsSource="{Binding FilteredVideos}"
-                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                SelectedItems="{Binding SelectedVideos}"
-                SelectionMode="Multiple,Toggle">
-                <ListBox.Styles>
-                    <Style Selector="ListBox">
-                        <Style Selector="^ ListBoxItem">
-                            <Setter Property="Padding" Value="8" />
+                <ListBox
+                    MaxHeight="320"
+                    ItemsSource="{Binding FilteredVideos}"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                    SelectedItems="{Binding SelectedVideos}"
+                    SelectionMode="Multiple,Toggle"
+                >
+                    <ListBox.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem
+                                Command="{Binding SelectAllCommand}"
+                                Header="{DynamicResource Ui1FC9A387654D}"
+                            />
+                            <MenuItem
+                                Command="{Binding DeselectAllCommand}"
+                                Header="{DynamicResource Ui967549497036}"
+                            />
+                        </ContextMenu>
+                    </ListBox.ContextMenu>
+                    <ListBox.Styles>
+                        <Style Selector="ListBox">
+                            <Style Selector="^ ListBoxItem">
+                                <Setter Property="Padding" Value="8" />
+                            </Style>
                         </Style>
-                    </Style>
-                </ListBox.Styles>
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <Grid Margin="0,0,8,0" ColumnDefinitions="Auto,*,Auto">
-                            <!--  Thumbnail  -->
-                            <Image
-                                Grid.Column="0"
-                                Width="48"
-                                Height="48"
-                                asyncImageLoader:ImageLoader.Source="{Binding Converter={x:Static converters:VideoToLowestQualityThumbnailUrlStringConverter.Instance}}" />
+                    </ListBox.Styles>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,8,0" ColumnDefinitions="Auto,*,Auto">
+                                <!--  Thumbnail  -->
+                                <Image
+                                    Grid.Column="0"
+                                    Width="48"
+                                    Height="48"
+                                    asyncImageLoader:ImageLoader.Source="{Binding Converter={x:Static converters:VideoToLowestQualityThumbnailUrlStringConverter.Instance}}"
+                                />
 
-                            <!--  Info  -->
-                            <StackPanel
-                                Grid.Column="1"
-                                Margin="8,0,0,0"
-                                Orientation="Vertical">
-                                <!--  Title  -->
-                                <TextBlock
-                                    FontSize="16"
-                                    Text="{Binding Title}"
-                                    TextTrimming="CharacterEllipsis"
-                                    ToolTip.Tip="{Binding Title}" />
+                                <!--  Info  -->
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0" Orientation="Vertical">
+                                    <!--  Title  -->
+                                    <TextBlock
+                                        FontSize="16"
+                                        Text="{Binding Title}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTip.Tip="{Binding Title}"
+                                    />
 
-                                <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
-                                    <!--  Author  -->
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialIcons:MaterialIcon
-                                            Width="16"
-                                            Height="16"
-                                            BorderThickness="1"
-                                            Kind="UserOutline" />
-                                        <TextBlock
-                                            Margin="3,0,0,0"
-                                            FontWeight="Light"
-                                            Text="{Binding Author.Title}"
-                                            TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
+                                    <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                                        <!--  Author  -->
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialIcons:MaterialIcon
+                                                Width="16"
+                                                Height="16"
+                                                BorderThickness="1"
+                                                Kind="UserOutline"
+                                            />
+                                            <TextBlock
+                                                Margin="3,0,0,0"
+                                                FontWeight="Light"
+                                                Text="{Binding Author.Title}"
+                                                TextTrimming="CharacterEllipsis"
+                                            />
+                                        </StackPanel>
 
-                                    <!--  Duration  -->
-                                    <StackPanel Margin="8,0,0,0" Orientation="Horizontal">
-                                        <materialIcons:MaterialIcon
-                                            Width="16"
-                                            Height="16"
-                                            BorderThickness="1"
-                                            Kind="ClockOutline" />
-                                        <TextBlock
-                                            Margin="3,0,0,0"
-                                            FontWeight="Light"
-                                            Text="{Binding Duration, TargetNullValue={DynamicResource UiB64AC05F17E6}}"
-                                            TextTrimming="CharacterEllipsis" />
+                                        <!--  Duration  -->
+                                        <StackPanel Margin="8,0,0,0" Orientation="Horizontal">
+                                            <materialIcons:MaterialIcon
+                                                Width="16"
+                                                Height="16"
+                                                BorderThickness="1"
+                                                Kind="ClockOutline"
+                                            />
+                                            <TextBlock
+                                                Margin="3,0,0,0"
+                                                FontWeight="Light"
+                                                Text="{Binding Duration, TargetNullValue={DynamicResource UiB64AC05F17E6}}"
+                                                TextTrimming="CharacterEllipsis"
+                                            />
+                                        </StackPanel>
                                     </StackPanel>
                                 </StackPanel>
-                            </StackPanel>
 
-                            <!--  Checkmark  -->
-                            <materialIcons:MaterialIcon
-                                Grid.Column="2"
-                                Width="24"
-                                Height="24"
-                                Margin="8,0,0,0"
-                                IsVisible="{Binding $parent[ListBoxItem].IsSelected, Mode=OneWay}"
-                                Kind="Check" />
-                        </Grid>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+                                <!--  Checkmark  -->
+                                <materialIcons:MaterialIcon
+                                    Grid.Column="2"
+                                    Width="24"
+                                    Height="24"
+                                    Margin="8,0,0,0"
+                                    IsVisible="{Binding $parent[ListBoxItem].IsSelected, Mode=OneWay}"
+                                    Kind="Check"
+                                />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
             </DockPanel>
         </Border>
 
         <!--  Preferences  -->
-        <UniformGrid
-            Grid.Row="2"
-            Margin="16"
-            Columns="2">
+        <UniformGrid Grid.Row="2" Margin="16" Columns="2">
             <!--  Container preference  -->
             <ComboBox
                 Margin="0,0,8,0"
                 materialAssists:ComboBoxAssist.Label="{DynamicResource Ui0C7823E8C759}"
                 ItemsSource="{Binding AvailableContainers}"
                 SelectedItem="{Binding SelectedContainer}"
-                Theme="{DynamicResource MaterialFilledComboBox}" />
+                Theme="{DynamicResource MaterialFilledComboBox}"
+            />
 
             <!--  Video quality preference  -->
             <ComboBox
@@ -138,7 +170,8 @@
                 IsEnabled="{Binding !SelectedContainer.IsAudioOnly}"
                 ItemsSource="{Binding AvailableVideoQualityPreferences}"
                 SelectedItem="{Binding SelectedVideoQualityPreference}"
-                Theme="{DynamicResource MaterialFilledComboBox}">
+                Theme="{DynamicResource MaterialFilledComboBox}"
+            >
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Converter={x:Static converters:VideoQualityPreferenceToStringConverter.Instance}}" />
@@ -152,13 +185,15 @@
             Grid.Row="3"
             Margin="16,8,16,16"
             HorizontalAlignment="Right"
-            Orientation="Horizontal">
+            Orientation="Horizontal"
+        >
             <!--  Download  -->
             <Button
                 Margin="0,0,8,0"
                 Command="{Binding ConfirmCommand}"
                 IsDefault="True"
-                Theme="{DynamicResource MaterialOutlineButton}">
+                Theme="{DynamicResource MaterialOutlineButton}"
+            >
                 <Button.Content>
                     <TextBlock>
                         <Run Text="{DynamicResource UiADAA62FA4EDC}" />
@@ -173,7 +208,8 @@
                 Command="{Binding CloseCommand}"
                 Content="{DynamicResource UiAD8D698573FC}"
                 IsCancel="True"
-                Theme="{DynamicResource MaterialOutlineButton}" />
+                Theme="{DynamicResource MaterialOutlineButton}"
+            />
         </StackPanel>
     </Grid>
 </UserControl>

@@ -21,7 +21,7 @@ $archivePath = $OutputPath + '.' + [guid]::NewGuid().ToString('N') + '.zip'
 $temporaryPath = $OutputPath + '.' + [guid]::NewGuid().ToString('N') + '.new'
 Write-Output "Downloading FFmpeg for $Platform..."
 try {
-    Invoke-WebRequest -Uri "https://github.com/Tyrrrz/FFmpegBin/releases/download/7.1.2/ffmpeg-$Platform.zip" -OutFile $archivePath
+    Invoke-WebRequest -Uri "https://github.com/Tyrrrz/FFmpegBin/releases/download/8.1/ffmpeg-$Platform.zip" -OutFile $archivePath
     $archive = [IO.Compression.ZipFile]::OpenRead($archivePath)
     try {
         $entry = $archive.GetEntry($fileName)

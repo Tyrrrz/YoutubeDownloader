@@ -10,13 +10,45 @@
     xmlns:viewModels="clr-namespace:YoutubeDownloader.ViewModels"
     x:Name="UserControl"
     x:DataType="components:DashboardViewModel"
-    Loaded="UserControl_OnLoaded">
+    Loaded="UserControl_OnLoaded"
+>
     <DockPanel>
         <!--  Header  -->
         <StackPanel
             Background="{DynamicResource MaterialDarkBackgroundBrush}"
             DockPanel.Dock="Top"
-            Orientation="Vertical">
+            Orientation="Vertical"
+        >
+            <StackPanel.Styles>
+                <!--  The header always has a dark background, so keep its controls readable in the light theme too  -->
+                <Style Selector="WrapPanel > Button">
+                    <Setter
+                        Property="Foreground"
+                        Value="{DynamicResource MaterialDarkForegroundBrush}"
+                    />
+                </Style>
+                <Style Selector="WrapPanel > CheckBox">
+                    <Setter
+                        Property="Foreground"
+                        Value="{DynamicResource MaterialDarkForegroundBrush}"
+                    />
+                </Style>
+                <Style Selector="WrapPanel > ComboBox">
+                    <Setter
+                        Property="Foreground"
+                        Value="{DynamicResource MaterialDarkForegroundBrush}"
+                    />
+                </Style>
+                <Style Selector="WrapPanel > ComboBox ComboBoxItem">
+                    <Setter Property="Foreground" Value="{DynamicResource MaterialBodyBrush}" />
+                </Style>
+                <Style Selector="TextBlock.directory">
+                    <Setter
+                        Property="Foreground"
+                        Value="{DynamicResource MaterialDarkForegroundBrush}"
+                    />
+                </Style>
+            </StackPanel.Styles>
             <Grid Margin="12,12,8,12" ColumnDefinitions="*,Auto,Auto">
                 <!--  Query  -->
                 <materialStyles:Card Grid.Column="0">
@@ -29,13 +61,15 @@
                         Text="{Binding Query}"
                         Theme="{DynamicResource SoloTextBox}"
                         ToolTip.Tip="{DynamicResource UiBE8C5EC55C19}"
-                        Watermark="{DynamicResource Ui1D92969CE43F}">
+                        PlaceholderText="{DynamicResource Ui1D92969CE43F}"
+                    >
                         <TextBox.InnerLeftContent>
                             <materialIcons:MaterialIcon
                                 Width="24"
                                 Height="24"
                                 Margin="4,0,8,0"
-                                Kind="Search" />
+                                Kind="Search"
+                            />
                         </TextBox.InnerLeftContent>
                         <TextBox.InnerRightContent>
                             <Button
@@ -45,11 +79,13 @@
                                 Command="{Binding ProcessQueryCommand}"
                                 IsDefault="True"
                                 Theme="{DynamicResource MaterialFlatButton}"
-                                ToolTip.Tip="{DynamicResource Ui2305B8E4EE49}">
+                                ToolTip.Tip="{DynamicResource Ui2305B8E4EE49}"
+                            >
                                 <materialIcons:MaterialIcon
                                     Width="24"
                                     Height="24"
-                                    Kind="ArrowRight" />
+                                    Kind="ArrowRight"
+                                />
                             </Button>
                         </TextBox.InnerRightContent>
                     </TextBox>
@@ -63,14 +99,10 @@
                     VerticalAlignment="Center"
                     Command="{Binding ShowAuthSetupCommand}"
                     Foreground="{DynamicResource MaterialDarkForegroundBrush}"
-                    IsVisible="{OnPlatform False,
-                                           Windows=True}"
                     Theme="{DynamicResource MaterialFlatButton}"
-                    ToolTip.Tip="{DynamicResource Ui66880D2D8216}">
-                    <materialIcons:MaterialIcon
-                        Width="24"
-                        Height="24"
-                        Kind="AccountKey" />
+                    ToolTip.Tip="{DynamicResource Ui66880D2D8216}"
+                >
+                    <materialIcons:MaterialIcon Width="24" Height="24" Kind="AccountKey" />
                 </Button>
 
                 <!--  Settings button  -->
@@ -82,33 +114,76 @@
                     Command="{Binding ShowSettingsCommand}"
                     Foreground="{DynamicResource MaterialDarkForegroundBrush}"
                     Theme="{DynamicResource MaterialFlatButton}"
-                    ToolTip.Tip="{DynamicResource Ui74A883A037BC}">
-                    <materialIcons:MaterialIcon
-                        Width="24"
-                        Height="24"
-                        Kind="Settings" />
+                    ToolTip.Tip="{DynamicResource Ui74A883A037BC}"
+                >
+                    <materialIcons:MaterialIcon Width="24" Height="24" Kind="Settings" />
                 </Button>
             </Grid>
 
             <WrapPanel Margin="12,0,12,8">
-                <CheckBox Margin="0,0,12,0" Content="{DynamicResource Ui92D75533688B}" IsChecked="{Binding QuickMode}" />
-                <ComboBox Width="145" Margin="0,0,8,0" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" />
-                <Button Margin="0,0,8,0" Content="{DynamicResource Ui3DB741003E46}" Command="{Binding ChooseDirectoryCommand}"  Theme="{DynamicResource MaterialFlatButton}" />
-                <Button Margin="0,0,8,0" Content="{DynamicResource Ui6A9084025C4B}" Command="{Binding OpenDirectoryCommand}"  Theme="{DynamicResource MaterialFlatButton}" />
-                <Button Margin="0,0,8,0" Content="{DynamicResource Ui4EFCA0D10C5F}" Command="{Binding ShowAboutCommand}"  Theme="{DynamicResource MaterialFlatButton}" />
-                <Button Content="{DynamicResource Ui450AD3E90449}" Command="{Binding ProcessQueryCancelCommand}" IsVisible="{Binding IsBusy}"  Theme="{DynamicResource MaterialFlatButton}" />
+                <CheckBox
+                    Margin="0,0,12,0"
+                    Content="{DynamicResource Ui92D75533688B}"
+                    IsChecked="{Binding QuickMode}"
+                />
+                <ComboBox
+                    Width="145"
+                    Margin="0,0,8,0"
+                    ItemsSource="{Binding Profiles}"
+                    SelectedItem="{Binding SelectedProfile}"
+                />
+                <Button
+                    Margin="0,0,8,0"
+                    Content="{DynamicResource Ui3DB741003E46}"
+                    Command="{Binding ChooseDirectoryCommand}"
+                    Theme="{DynamicResource MaterialFlatButton}"
+                />
+                <Button
+                    Margin="0,0,8,0"
+                    Content="{DynamicResource Ui6A9084025C4B}"
+                    Command="{Binding OpenDirectoryCommand}"
+                    Theme="{DynamicResource MaterialFlatButton}"
+                />
+                <Button
+                    Margin="0,0,8,0"
+                    Content="{DynamicResource Ui4EFCA0D10C5F}"
+                    Command="{Binding ShowAboutCommand}"
+                    Theme="{DynamicResource MaterialFlatButton}"
+                />
+                <Button
+                    Content="{DynamicResource Ui450AD3E90449}"
+                    Command="{Binding ProcessQueryCancelCommand}"
+                    IsVisible="{Binding IsBusy}"
+                    Theme="{DynamicResource MaterialFlatButton}"
+                />
             </WrapPanel>
-            <TextBlock Margin="12,0,12,8" Text="{Binding DownloadDirectory}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DownloadDirectory}" />
+            <TextBlock
+                Classes="directory"
+                Margin="12,0,12,8"
+                Text="{Binding DownloadDirectory}"
+                TextTrimming="CharacterEllipsis"
+                ToolTip.Tip="{Binding DownloadDirectory}"
+            />
             <WrapPanel Margin="12,0,12,8">
-                <Button Margin="0,0,8,0" Content="{DynamicResource Ui431A494B5F72}" Command="{Binding ResumeInterruptedDownloadsCommand}"  Theme="{DynamicResource MaterialFlatButton}" />
-                <Button Content="{DynamicResource UiF26F3275E735}" Command="{Binding $parent[Window].((viewModels:MainViewModel)DataContext).CheckUpdatesCommand}"  Theme="{DynamicResource MaterialFlatButton}" />
+                <Button
+                    Margin="0,0,8,0"
+                    Content="{DynamicResource Ui431A494B5F72}"
+                    Command="{Binding ResumeInterruptedDownloadsCommand}"
+                    Theme="{DynamicResource MaterialFlatButton}"
+                />
+                <Button
+                    Content="{DynamicResource UiF26F3275E735}"
+                    Command="{Binding $parent[Window].((viewModels:MainViewModel)DataContext).CheckUpdatesCommand}"
+                    Theme="{DynamicResource MaterialFlatButton}"
+                />
             </WrapPanel>
             <!--  Progress  -->
             <ProgressBar
                 Height="2"
                 Background="Transparent"
                 IsIndeterminate="{Binding IsProgressIndeterminate}"
-                Value="{Binding Progress.Current.Fraction, Mode=OneWay}" />
+                Value="{Binding Progress.Current.Fraction, Mode=OneWay}"
+            />
         </StackPanel>
 
         <!--  Body  -->
@@ -118,13 +193,15 @@
                 Margin="8,32,8,8"
                 HorizontalAlignment="Center"
                 IsVisible="{Binding !Downloads.Count}"
-                Orientation="Vertical">
+                Orientation="Vertical"
+            >
                 <materialIcons:MaterialIcon
                     Width="256"
                     Height="256"
                     HorizontalAlignment="Center"
                     Foreground="{DynamicResource MaterialDividerBrush}"
-                    Kind="Youtube" />
+                    Kind="Youtube"
+                />
 
                 <TextBlock
                     HorizontalAlignment="Center"
@@ -132,7 +209,8 @@
                     FontWeight="Light"
                     LineSpacing="8"
                     TextAlignment="Center"
-                    TextWrapping="Wrap">
+                    TextWrapping="Wrap"
+                >
                     <Run Text="{DynamicResource UiF1D8494A85C6}" />
                     <Run FontWeight="SemiBold" Text="{DynamicResource UiE7A241DEBAD5}" />
                     <Run Text="{DynamicResource Ui3AE180159ED6}" />
@@ -151,15 +229,28 @@
                 HorizontalScrollBarVisibility="Disabled"
                 IsVisible="{Binding !!Downloads.Count}"
                 ItemsSource="{Binding Downloads}"
-                VerticalScrollBarVisibility="Visible">
+                VerticalScrollBarVisibility="Visible"
+            >
                 <DataGrid.ContextMenu>
                     <ContextMenu>
-                        <MenuItem Command="{Binding RemoveSuccessfulDownloadsCommand}" Header="{DynamicResource Ui7AFED941BF40}" />
-                        <MenuItem Command="{Binding RemoveInactiveDownloadsCommand}" Header="{DynamicResource Ui60D15252C3EB}" />
+                        <MenuItem
+                            Command="{Binding RemoveSuccessfulDownloadsCommand}"
+                            Header="{DynamicResource Ui7AFED941BF40}"
+                        />
+                        <MenuItem
+                            Command="{Binding RemoveInactiveDownloadsCommand}"
+                            Header="{DynamicResource Ui60D15252C3EB}"
+                        />
                         <Separator />
-                        <MenuItem Command="{Binding RestartFailedDownloadsCommand}" Header="{DynamicResource UiB36C27004CA1}" />
+                        <MenuItem
+                            Command="{Binding RestartFailedDownloadsCommand}"
+                            Header="{DynamicResource UiB36C27004CA1}"
+                        />
                         <Separator />
-                        <MenuItem Command="{Binding CancelAllDownloadsCommand}" Header="{DynamicResource Ui6BE332FC1168}" />
+                        <MenuItem
+                            Command="{Binding CancelAllDownloadsCommand}"
+                            Header="{DynamicResource Ui6BE332FC1168}"
+                        />
                     </ContextMenu>
                 </DataGrid.ContextMenu>
                 <DataGrid.Columns>
@@ -170,7 +261,8 @@
                                 <Image
                                     Width="48"
                                     Height="48"
-                                    asyncImageLoader:ImageLoader.Source="{Binding Video, Converter={x:Static converters:VideoToLowestQualityThumbnailUrlStringConverter.Instance}}" />
+                                    asyncImageLoader:ImageLoader.Source="{Binding Video, Converter={x:Static converters:VideoToLowestQualityThumbnailUrlStringConverter.Instance}}"
+                                />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
@@ -179,7 +271,8 @@
                     <DataGridTemplateColumn
                         Width="*"
                         Header="{DynamicResource Ui50009CE1DA4D}"
-                        SortMemberPath="FileName">
+                        SortMemberPath="FileName"
+                    >
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBlock
@@ -187,7 +280,8 @@
                                     Foreground="{DynamicResource MaterialBodyBrush}"
                                     Text="{Binding FileName}"
                                     TextTrimming="CharacterEllipsis"
-                                    ToolTip.Tip="{Binding FileName}" />
+                                    ToolTip.Tip="{Binding FileName}"
+                                />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
@@ -196,7 +290,8 @@
                     <DataGridTemplateColumn
                         MinWidth="100"
                         Header="{DynamicResource Ui920E413C7D41}"
-                        SortMemberPath="Progress.Current.Fraction">
+                        SortMemberPath="Progress.Current.Fraction"
+                    >
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Grid ColumnDefinitions="Auto,Auto">
@@ -205,35 +300,55 @@
                                         Grid.Column="0"
                                         Margin="0,0,6,0"
                                         IsIndeterminate="{Binding IsProgressIndeterminate}"
-                                        IsVisible="{Binding Status, Converter={x:Static converters:EqualityConverter.Equality}, ConverterParameter={x:Static components:DownloadStatus.Started}}"
+                                        IsVisible="{Binding Status, Converter={x:Static converters:EqualityConverter.IsEqual}, ConverterParameter={x:Static components:DownloadStatus.Started}}"
                                         Theme="{DynamicResource MaterialCircularProgressBar}"
-                                        Value="{Binding Progress.Current.Fraction, Mode=OneWay}" />
+                                        Value="{Binding Progress.Current.Fraction, Mode=OneWay}"
+                                    />
 
                                     <!--  Status  -->
                                     <TextBlock
                                         x:Name="StatusTextBlock"
                                         Grid.Column="1"
-                                        Classes.canceled="{Binding Status, Converter={x:Static converters:EqualityConverter.Equality}, ConverterParameter={x:Static components:DownloadStatus.Canceled}}"
-                                        Classes.completed="{Binding Status, Converter={x:Static converters:EqualityConverter.Equality}, ConverterParameter={x:Static components:DownloadStatus.Completed}}"
-                                        Classes.enqueued="{Binding Status, Converter={x:Static converters:EqualityConverter.Equality}, ConverterParameter={x:Static components:DownloadStatus.Enqueued}}"
-                                        Classes.failed="{Binding Status, Converter={x:Static converters:EqualityConverter.Equality}, ConverterParameter={x:Static components:DownloadStatus.Failed}}"
-                                        Classes.started="{Binding Status, Converter={x:Static converters:EqualityConverter.Equality}, ConverterParameter={x:Static components:DownloadStatus.Started}}"
+                                        Classes.canceled="{Binding Status, Converter={x:Static converters:EqualityConverter.IsEqual}, ConverterParameter={x:Static components:DownloadStatus.Canceled}}"
+                                        Classes.completed="{Binding Status, Converter={x:Static converters:EqualityConverter.IsEqual}, ConverterParameter={x:Static components:DownloadStatus.Completed}}"
+                                        Classes.enqueued="{Binding Status, Converter={x:Static converters:EqualityConverter.IsEqual}, ConverterParameter={x:Static components:DownloadStatus.Enqueued}}"
+                                        Classes.failed="{Binding Status, Converter={x:Static converters:EqualityConverter.IsEqual}, ConverterParameter={x:Static components:DownloadStatus.Failed}}"
+                                        Classes.started="{Binding Status, Converter={x:Static converters:EqualityConverter.IsEqual}, ConverterParameter={x:Static components:DownloadStatus.Started}}"
                                         PointerReleased="StatusTextBlock_OnPointerReleased"
                                         Text="{Binding StatusText}"
                                         ToolTip.Tip="{Binding DetailText}"
-                                        TextTrimming="CharacterEllipsis">
+                                        TextTrimming="CharacterEllipsis"
+                                    >
                                         <TextBlock.Resources>
                                             <ResourceDictionary>
                                                 <ResourceDictionary.ThemeDictionaries>
                                                     <ResourceDictionary x:Key="Default">
-                                                        <SolidColorBrush x:Key="SuccessBrush" Color="DarkGreen" />
-                                                        <SolidColorBrush x:Key="CanceledBrush" Color="DarkOrange" />
-                                                        <SolidColorBrush x:Key="FailedBrush" Color="DarkRed" />
+                                                        <SolidColorBrush
+                                                            x:Key="SuccessBrush"
+                                                            Color="DarkGreen"
+                                                        />
+                                                        <SolidColorBrush
+                                                            x:Key="CanceledBrush"
+                                                            Color="DarkOrange"
+                                                        />
+                                                        <SolidColorBrush
+                                                            x:Key="FailedBrush"
+                                                            Color="DarkRed"
+                                                        />
                                                     </ResourceDictionary>
                                                     <ResourceDictionary x:Key="Dark">
-                                                        <SolidColorBrush x:Key="SuccessBrush" Color="LightGreen" />
-                                                        <SolidColorBrush x:Key="CanceledBrush" Color="Orange" />
-                                                        <SolidColorBrush x:Key="FailedBrush" Color="OrangeRed" />
+                                                        <SolidColorBrush
+                                                            x:Key="SuccessBrush"
+                                                            Color="LightGreen"
+                                                        />
+                                                        <SolidColorBrush
+                                                            x:Key="CanceledBrush"
+                                                            Color="Orange"
+                                                        />
+                                                        <SolidColorBrush
+                                                            x:Key="FailedBrush"
+                                                            Color="OrangeRed"
+                                                        />
                                                     </ResourceDictionary>
                                                 </ResourceDictionary.ThemeDictionaries>
                                             </ResourceDictionary>
@@ -242,26 +357,53 @@
                                             <Style Selector="TextBlock">
                                                 <Style Selector="^.enqueued">
                                                     <Setter Property="Opacity" Value="0.7" />
-                                                    <Setter Property="Text" Value="{DynamicResource UiE2018B95EB90}" />
+                                                    <Setter
+                                                        Property="Text"
+                                                        Value="{DynamicResource UiE2018B95EB90}"
+                                                    />
                                                 </Style>
                                                 <Style Selector="^.started">
-                                                    <Setter Property="Text" Value="{Binding Progress.Current}" />
+                                                    <Setter
+                                                        Property="Text"
+                                                        Value="{Binding Progress.Current}"
+                                                    />
                                                 </Style>
                                                 <Style Selector="^.completed">
-                                                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
-                                                    <Setter Property="Text" Value="{DynamicResource Ui11A6767D5674}" />
+                                                    <Setter
+                                                        Property="Foreground"
+                                                        Value="{DynamicResource SuccessBrush}"
+                                                    />
+                                                    <Setter
+                                                        Property="Text"
+                                                        Value="{DynamicResource Ui11A6767D5674}"
+                                                    />
                                                 </Style>
                                                 <Style Selector="^.canceled">
-                                                    <Setter Property="Foreground" Value="{DynamicResource CanceledBrush}" />
-                                                    <Setter Property="Text" Value="{DynamicResource Ui13CA2EE24993}" />
+                                                    <Setter
+                                                        Property="Foreground"
+                                                        Value="{DynamicResource CanceledBrush}"
+                                                    />
+                                                    <Setter
+                                                        Property="Text"
+                                                        Value="{DynamicResource Ui13CA2EE24993}"
+                                                    />
                                                 </Style>
                                                 <Style Selector="^.failed">
-                                                    <Setter Property="Foreground" Value="{DynamicResource FailedBrush}" />
-                                                    <Setter Property="Text" Value="{DynamicResource Ui031A8F0F659D}" />
+                                                    <Setter
+                                                        Property="Foreground"
+                                                        Value="{DynamicResource FailedBrush}"
+                                                    />
+                                                    <Setter
+                                                        Property="Text"
+                                                        Value="{DynamicResource Ui031A8F0F659D}"
+                                                    />
                                                     <Setter Property="ToolTip.Tip">
                                                         <Template>
                                                             <TextBlock>
-                                                                <Run FontWeight="SemiBold" Text="{DynamicResource Ui0FCED550071C}" />
+                                                                <Run
+                                                                    FontWeight="SemiBold"
+                                                                    Text="{DynamicResource Ui0FCED550071C}"
+                                                                />
                                                                 <LineBreak />
                                                                 <LineBreak />
                                                                 <Run Text="{Binding ErrorMessage}" />
@@ -283,8 +425,22 @@
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                                    <Button Padding="4" Command="{Binding $parent[UserControl].((components:DashboardViewModel)DataContext).MoveUpCommand}" CommandParameter="{Binding}" Content="↑" ToolTip.Tip="{DynamicResource UiC66FEB5EB8F2}"  Theme="{DynamicResource MaterialFlatButton}" />
-                                    <Button Padding="4" Command="{Binding $parent[UserControl].((components:DashboardViewModel)DataContext).MoveDownCommand}" CommandParameter="{Binding}" Content="↓" ToolTip.Tip="{DynamicResource Ui40BB50DA160C}"  Theme="{DynamicResource MaterialFlatButton}" />
+                                    <Button
+                                        Padding="4"
+                                        Command="{Binding $parent[UserControl].((components:DashboardViewModel)DataContext).MoveUpCommand}"
+                                        CommandParameter="{Binding}"
+                                        Content="↑"
+                                        ToolTip.Tip="{DynamicResource UiC66FEB5EB8F2}"
+                                        Theme="{DynamicResource MaterialFlatButton}"
+                                    />
+                                    <Button
+                                        Padding="4"
+                                        Command="{Binding $parent[UserControl].((components:DashboardViewModel)DataContext).MoveDownCommand}"
+                                        CommandParameter="{Binding}"
+                                        Content="↓"
+                                        ToolTip.Tip="{DynamicResource Ui40BB50DA160C}"
+                                        Theme="{DynamicResource MaterialFlatButton}"
+                                    />
                                     <!--  Show file  -->
                                     <Button
                                         Padding="4"
@@ -292,11 +448,13 @@
                                         Command="{Binding ShowFileCommand}"
                                         IsVisible="{Binding $self.IsEffectivelyEnabled}"
                                         Theme="{DynamicResource MaterialFlatButton}"
-                                        ToolTip.Tip="{DynamicResource UiC5ADC9C50E35}">
+                                        ToolTip.Tip="{DynamicResource UiC5ADC9C50E35}"
+                                    >
                                         <materialIcons:MaterialIcon
                                             Width="24"
                                             Height="24"
-                                            Kind="FileFindOutline" />
+                                            Kind="FileFindOutline"
+                                        />
                                     </Button>
 
                                     <!--  Open file  -->
@@ -306,11 +464,13 @@
                                         Command="{Binding OpenFileCommand}"
                                         IsVisible="{Binding $self.IsEffectivelyEnabled}"
                                         Theme="{DynamicResource MaterialFlatButton}"
-                                        ToolTip.Tip="{DynamicResource Ui436E61016E26}">
+                                        ToolTip.Tip="{DynamicResource Ui436E61016E26}"
+                                    >
                                         <materialIcons:MaterialIcon
                                             Width="24"
                                             Height="24"
-                                            Kind="PlayCircleOutline" />
+                                            Kind="PlayCircleOutline"
+                                        />
                                     </Button>
 
                                     <!--  Cancel download  -->
@@ -320,15 +480,25 @@
                                         Command="{Binding CancelCommand}"
                                         IsVisible="{Binding $self.IsEffectivelyEnabled}"
                                         Theme="{DynamicResource MaterialFlatButton}"
-                                        ToolTip.Tip="{DynamicResource UiDE5B23E69CD1}">
+                                        ToolTip.Tip="{DynamicResource UiDE5B23E69CD1}"
+                                    >
                                         <materialIcons:MaterialIcon
                                             Width="24"
                                             Height="24"
-                                            Kind="CloseCircleOutline" />
+                                            Kind="CloseCircleOutline"
+                                        />
                                     </Button>
 
                                     <!--  Restart download  -->
-                                    <Button Padding="4" Command="{Binding $parent[UserControl].((components:DashboardViewModel)DataContext).ChangeFormatCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsCanceledOrFailed}" Content="…" ToolTip.Tip="{DynamicResource Ui2F343666AAA8}"  Theme="{DynamicResource MaterialFlatButton}" />
+                                    <Button
+                                        Padding="4"
+                                        Command="{Binding $parent[UserControl].((components:DashboardViewModel)DataContext).ChangeFormatCommand}"
+                                        CommandParameter="{Binding}"
+                                        IsVisible="{Binding IsCanceledOrFailed}"
+                                        Content="…"
+                                        ToolTip.Tip="{DynamicResource Ui2F343666AAA8}"
+                                        Theme="{DynamicResource MaterialFlatButton}"
+                                    />
                                     <Button
                                         Padding="4"
                                         VerticalAlignment="Center"
@@ -336,11 +506,13 @@
                                         CommandParameter="{Binding}"
                                         IsVisible="{Binding IsCanceledOrFailed}"
                                         Theme="{DynamicResource MaterialFlatButton}"
-                                        ToolTip.Tip="{DynamicResource UiA78468038A75}">
+                                        ToolTip.Tip="{DynamicResource UiA78468038A75}"
+                                    >
                                         <materialIcons:MaterialIcon
                                             Width="24"
                                             Height="24"
-                                            Kind="Restart" />
+                                            Kind="Restart"
+                                        />
                                     </Button>
                                 </StackPanel>
                             </DataTemplate>

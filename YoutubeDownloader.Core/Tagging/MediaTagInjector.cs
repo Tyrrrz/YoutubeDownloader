@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using PowerKit.Extensions;
 using YoutubeDownloader.Core.Utils;
 using YoutubeDownloader.Core.Utils.Extensions;
 using YoutubeExplode.Videos;
@@ -66,14 +67,13 @@ public class MediaTagInjector
         CancellationToken cancellationToken = default
     )
     {
-        var thumbnailUrl =
-            video
-                .Thumbnails.Where(t =>
-                    string.Equals(t.TryGetImageFormat(), "jpg", StringComparison.OrdinalIgnoreCase)
-                )
-                .OrderByDescending(t => t.Resolution.Area)
-                .Select(t => t.Url)
-                .FirstOrDefault()
+        var thumbnailUrl = video
+            .Thumbnails.Where(t =>
+                string.Equals(t.TryGetImageFormat(), "jpg", StringComparison.OrdinalIgnoreCase)
+            )
+            .OrderByDescending(t => t.Resolution.Area)
+            .Select(t => t.Url)
+            .FirstOrDefault()
             ?? $"https://i.ytimg.com/vi/{video.Id}/hqdefault.jpg";
 
         mediaFile.SetThumbnail(

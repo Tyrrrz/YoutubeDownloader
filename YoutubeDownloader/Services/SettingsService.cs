@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -36,6 +36,7 @@ public partial class SettingsService : SettingsBase
         )
     {
         DataDirectory = dataDirectory ?? AppPaths.DataDirectory;
+        FFmpeg.UserDirectoryPath ??= Path.Combine(DataDirectory, "FFmpeg");
         _filePath = Path.Combine(DataDirectory, "Settings.dat");
         _vaultPath = Path.Combine(DataDirectory, "auth.protected");
         _migrate = dataDirectory is null || legacyFile is not null;
@@ -84,6 +85,15 @@ public partial class SettingsService : SettingsBase
 
     [ObservableProperty]
     public partial int ParallelLimit { get; set; } = 2;
+
+    [ObservableProperty]
+    public partial string? FFmpegFilePath { get; set; }
+
+    [JsonIgnore]
+    public string? EffectiveFFmpegFilePath =>
+        !string.IsNullOrWhiteSpace(FFmpegFilePath) && File.Exists(FFmpegFilePath)
+            ? FFmpegFilePath
+            : FFmpeg.TryGetCliFilePath();
 
     [ObservableProperty]
     [JsonIgnore]
@@ -158,13 +168,16 @@ public partial class SettingsService : SettingsBase
             var loaded = base.Load();
             Language = Language == "en" ? "en" : "tr";
             ParallelLimit = Math.Clamp(ParallelLimit, 1, 10);
-            Profiles =
-                Profiles
-                    ?.Where(p =>
-                        p is not null && new[] { "mp4", "webm", "mp3", "ogg" }.Contains(p.Container)
-                    )
-                    .Take(30)
-                    .ToArray() ?? [];
+            FFmpegFilePath = string.IsNullOrWhiteSpace(FFmpegFilePath)
+                ? null
+                : FFmpegFilePath.Trim();
+            Profiles = Profiles
+                ?.Where(p =>
+                    p is not null && new[] { "mp4", "webm", "mp3", "ogg" }.Contains(p.Container)
+                )
+                .Take(30)
+                .ToArray()
+                ?? [];
             if (Profiles.Length == 0)
                 Profiles = DownloadProfile.Defaults;
             if (!Profiles.Any(p => p.Id == SelectedProfileId))

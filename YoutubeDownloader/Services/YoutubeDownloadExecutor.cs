@@ -70,6 +70,7 @@ public sealed class YoutubeDownloadExecutor(SettingsService settings) : IDownloa
                     video,
                     option,
                     request.IncludeSubtitles,
+                    settings.EffectiveFFmpegFilePath,
                     cancellationToken: ct,
                     overwrite: request.Overwrite,
                     includeTags: request.IncludeTags,

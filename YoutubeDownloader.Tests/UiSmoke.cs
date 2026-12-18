@@ -4,7 +4,6 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.LogicalTree;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
-using Avalonia.WebView.Desktop;
 using Microsoft.Extensions.DependencyInjection;
 using YoutubeDownloader.Core.Downloading;
 using YoutubeDownloader.Framework;
@@ -49,7 +48,6 @@ internal static class UiSmoke
         var builder = AppBuilder
             .Configure(() => new YoutubeDownloader.App(settings))
             .UsePlatformDetect()
-            .UseDesktopWebView()
             .SetupWithLifetime(lifetime);
         using var app = (YoutubeDownloader.App)builder.Instance!;
         var window = lifetime.MainWindow ?? throw new Exception("Main window was not created");
@@ -140,12 +138,26 @@ internal static class UiSmoke
             root.Measure(new Size(920, 700));
             root.Arrange(new Rect(0, 0, 920, 700));
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
-            using var bitmap = new RenderTargetBitmap(
-                new PixelSize(1840, 1400),
-                new Vector(192, 192)
-            );
-            bitmap.Render((Avalonia.Visual)originalContent!);
-            bitmap.Save(Path.Combine(snapshotDirectory, "dashboard-tr-200dpi.png"));
+            foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+            {
+                settings.Theme = theme;
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                root.InvalidateMeasure();
+                root.Measure(new Size(920, 700));
+                root.Arrange(new Rect(0, 0, 920, 700));
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                using var bitmap = new RenderTargetBitmap(
+                    new PixelSize(1840, 1400),
+                    new Vector(192, 192)
+                );
+                bitmap.Render((Avalonia.Visual)originalContent!);
+                bitmap.Save(
+                    Path.Combine(
+                        snapshotDirectory,
+                        $"dashboard-tr-{theme.ToString().ToLowerInvariant()}-200dpi.png"
+                    )
+                );
+            }
         }
         main.Dashboard.Downloads.Remove(sample);
         main.ShutdownAsync().GetAwaiter().GetResult();

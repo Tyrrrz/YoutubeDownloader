@@ -4,54 +4,102 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:dialogs="clr-namespace:YoutubeDownloader.ViewModels.Dialogs"
     xmlns:converters="clr-namespace:YoutubeDownloader.Converters"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     Width="440"
     MaxHeight="650"
-    x:DataType="dialogs:SettingsViewModel">
+    x:DataType="dialogs:SettingsViewModel"
+>
     <Grid RowDefinitions="Auto,*,Auto">
         <TextBlock
             Grid.Row="0"
             Margin="16"
             FontSize="19"
             FontWeight="Light"
-            Text="{DynamicResource Ui74A883A037BC}" />
+            Text="{DynamicResource Ui74A883A037BC}"
+        />
 
         <Border
             Grid.Row="1"
             Padding="0,8"
             BorderBrush="{DynamicResource MaterialDividerBrush}"
-            BorderThickness="0,1">
-            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            BorderThickness="0,1"
+        >
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto"
+            >
                 <StackPanel Orientation="Vertical">
                     <DockPanel Margin="16,8" LastChildFill="False">
                         <TextBlock DockPanel.Dock="Left" Text="{DynamicResource UiA4FE65264EF7}" />
-                        <ComboBox Width="150" DockPanel.Dock="Right" ItemsSource="{Binding AvailableLanguages}" SelectedItem="{Binding SelectedLanguage}" />
+                        <ComboBox
+                            Width="150"
+                            DockPanel.Dock="Right"
+                            ItemsSource="{Binding AvailableLanguages}"
+                            SelectedItem="{Binding SelectedLanguage}"
+                        />
                     </DockPanel>
                     <StackPanel Margin="16,8" Spacing="8">
                         <TextBlock Text="{DynamicResource UiD696A35BDD18}" />
-                        <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" />
-                        <TextBox Watermark="{DynamicResource UiDCD1D5223F73}" Text="{Binding ProfileName}" />
-                        <ComboBox ItemsSource="{Binding AvailableProfileContainers}" SelectedItem="{Binding ProfileContainer}" />
-                        <ComboBox ItemsSource="{Binding AvailableQualities}" SelectedItem="{Binding ProfileQuality}">
-                            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static converters:VideoQualityPreferenceToStringConverter.Instance}}" /></DataTemplate></ComboBox.ItemTemplate>
+                        <ComboBox
+                            ItemsSource="{Binding Profiles}"
+                            SelectedItem="{Binding SelectedProfile}"
+                        />
+                        <TextBox
+                            PlaceholderText="{DynamicResource UiDCD1D5223F73}"
+                            Text="{Binding ProfileName}"
+                        />
+                        <ComboBox
+                            ItemsSource="{Binding AvailableProfileContainers}"
+                            SelectedItem="{Binding ProfileContainer}"
+                        />
+                        <ComboBox
+                            ItemsSource="{Binding AvailableQualities}"
+                            SelectedItem="{Binding ProfileQuality}"
+                        >
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Converter={x:Static converters:VideoQualityPreferenceToStringConverter.Instance}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
                         </ComboBox>
                         <WrapPanel>
-                            <Button Margin="0,0,8,8" Content="{DynamicResource Ui0C8209E72EC8}" Command="{Binding SaveProfileCommand}"  Theme="{DynamicResource MaterialOutlineButton}" />
-                            <Button Margin="0,0,8,8" Content="{DynamicResource UiF964BE7D8A96}" Command="{Binding AddProfileCommand}"  Theme="{DynamicResource MaterialOutlineButton}" />
-                            <Button Content="{DynamicResource UiF52431BA6522}" Command="{Binding RemoveProfileCommand}"  Theme="{DynamicResource MaterialOutlineButton}" />
+                            <Button
+                                Margin="0,0,8,8"
+                                Content="{DynamicResource Ui0C8209E72EC8}"
+                                Command="{Binding SaveProfileCommand}"
+                                Theme="{DynamicResource MaterialOutlineButton}"
+                            />
+                            <Button
+                                Margin="0,0,8,8"
+                                Content="{DynamicResource UiF964BE7D8A96}"
+                                Command="{Binding AddProfileCommand}"
+                                Theme="{DynamicResource MaterialOutlineButton}"
+                            />
+                            <Button
+                                Content="{DynamicResource UiF52431BA6522}"
+                                Command="{Binding RemoveProfileCommand}"
+                                Theme="{DynamicResource MaterialOutlineButton}"
+                            />
                         </WrapPanel>
                     </StackPanel>
                     <!--  Theme  -->
                     <DockPanel
                         Margin="16,8"
                         LastChildFill="False"
-                        ToolTip.Tip="{DynamicResource Ui5B707B0905AF}">
+                        ToolTip.Tip="{DynamicResource Ui5B707B0905AF}"
+                    >
                         <TextBlock DockPanel.Dock="Left" Text="{DynamicResource UiEFB52E7172B7}" />
                         <ComboBox
                             Width="150"
                             DockPanel.Dock="Right"
                             ItemsSource="{Binding AvailableThemes}"
-                            SelectedItem="{Binding Theme}">
-                            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static converters:LocalizedValueConverter.Instance}}" /></DataTemplate></ComboBox.ItemTemplate>
+                            SelectedItem="{Binding Theme}"
+                        >
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Converter={x:Static converters:LocalizedValueConverter.Instance}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
                         </ComboBox>
                     </DockPanel>
 
@@ -60,7 +108,8 @@
                         Margin="16,8"
                         IsVisible="{OnPlatform False,
                                                Windows=True}"
-                        LastChildFill="False">
+                        LastChildFill="False"
+                    >
                         <ToolTip.Tip>
                             <TextBlock>
                                 <Run Text="{DynamicResource Ui624E8183B2B0}" />
@@ -69,7 +118,10 @@
                             </TextBlock>
                         </ToolTip.Tip>
                         <TextBlock DockPanel.Dock="Left" Text="{DynamicResource UiBDF017F8015D}" />
-                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsAutoUpdateEnabled}" />
+                        <ToggleSwitch
+                            DockPanel.Dock="Right"
+                            IsChecked="{Binding IsAutoUpdateEnabled}"
+                        />
                     </DockPanel>
 
                     <!--  Persist authentication  -->
@@ -77,51 +129,70 @@
                         IsVisible="{OnPlatform False,
                                                Windows=True}"
                         LastChildFill="False"
-                        ToolTip.Tip="{DynamicResource UiD6B128F1F50A}">
+                        ToolTip.Tip="{DynamicResource UiD6B128F1F50A}"
+                    >
                         <TextBlock
                             Margin="16,8"
                             DockPanel.Dock="Left"
-                            Text="{DynamicResource Ui7D070C3C6A05}" />
+                            Text="{DynamicResource Ui7D070C3C6A05}"
+                        />
                         <ToggleSwitch
                             Margin="16,8"
                             DockPanel.Dock="Right"
-                            IsChecked="{Binding IsAuthPersisted}" />
+                            IsChecked="{Binding IsAuthPersisted}"
+                        />
                     </DockPanel>
 
                     <!--  Inject language-specific audio streams  -->
                     <DockPanel
                         Margin="16,8"
                         LastChildFill="False"
-                        ToolTip.Tip="{DynamicResource Ui1C4B6B8E6FB4}">
+                        ToolTip.Tip="{DynamicResource Ui1C4B6B8E6FB4}"
+                    >
                         <TextBlock DockPanel.Dock="Left" Text="{DynamicResource Ui2174B6B5B576}" />
-                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShouldInjectLanguageSpecificAudioStreams}" />
+                        <ToggleSwitch
+                            DockPanel.Dock="Right"
+                            IsChecked="{Binding ShouldInjectLanguageSpecificAudioStreams}"
+                        />
                     </DockPanel>
 
                     <!--  Inject subtitles  -->
                     <DockPanel
                         Margin="16,8"
                         LastChildFill="False"
-                        ToolTip.Tip="{DynamicResource Ui7B51E47A053F}">
+                        ToolTip.Tip="{DynamicResource Ui7B51E47A053F}"
+                    >
                         <TextBlock DockPanel.Dock="Left" Text="{DynamicResource Ui5E081EA1640B}" />
-                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShouldInjectSubtitles}" />
+                        <ToggleSwitch
+                            DockPanel.Dock="Right"
+                            IsChecked="{Binding ShouldInjectSubtitles}"
+                        />
                     </DockPanel>
 
                     <!--  Inject tags  -->
                     <DockPanel
                         Margin="16,8"
                         LastChildFill="False"
-                        ToolTip.Tip="{DynamicResource UiA4E6AD676783}">
+                        ToolTip.Tip="{DynamicResource UiA4E6AD676783}"
+                    >
                         <TextBlock DockPanel.Dock="Left" Text="{DynamicResource Ui9E7D8D09AA4E}" />
-                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShouldInjectTags}" />
+                        <ToggleSwitch
+                            DockPanel.Dock="Right"
+                            IsChecked="{Binding ShouldInjectTags}"
+                        />
                     </DockPanel>
 
                     <!--  Skip existing files  -->
                     <DockPanel
                         Margin="16,8"
                         LastChildFill="False"
-                        ToolTip.Tip="{DynamicResource Ui59D672E04F81}">
+                        ToolTip.Tip="{DynamicResource Ui59D672E04F81}"
+                    >
                         <TextBlock DockPanel.Dock="Left" Text="{DynamicResource UiBB2AE25167FB}" />
-                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShouldSkipExistingFiles}" />
+                        <ToggleSwitch
+                            DockPanel.Dock="Right"
+                            IsChecked="{Binding ShouldSkipExistingFiles}"
+                        />
                     </DockPanel>
 
                     <!--  File name template  -->
@@ -157,14 +228,52 @@
                             DockPanel.Dock="Right"
                             FontSize="13"
                             Text="{Binding FileNameTemplate}"
-                            Theme="{DynamicResource CompactTextBox}" />
+                            Theme="{DynamicResource CompactTextBox}"
+                        />
+                    </DockPanel>
+
+                    <!--  FFmpeg path  -->
+                    <DockPanel Margin="16,8" ToolTip.Tip="{DynamicResource Ui69A8A5FB2CDC}">
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Left"
+                            Text="{DynamicResource Ui32C5A7DDE957}"
+                        />
+                        <Button
+                            Padding="4"
+                            VerticalAlignment="Center"
+                            Command="{Binding ResetFFmpegFilePathCommand}"
+                            DockPanel.Dock="Right"
+                            Theme="{DynamicResource MaterialFlatButton}"
+                            ToolTip.Tip="{DynamicResource Ui68367B26F7C3}"
+                        >
+                            <materialIcons:MaterialIcon Width="18" Height="18" Kind="Close" />
+                        </Button>
+                        <Button
+                            Padding="4"
+                            VerticalAlignment="Center"
+                            Command="{Binding BrowseFFmpegFilePathCommand}"
+                            DockPanel.Dock="Right"
+                            Theme="{DynamicResource MaterialFlatButton}"
+                            ToolTip.Tip="{DynamicResource Ui8D81B08004F5}"
+                        >
+                            <materialIcons:MaterialIcon Width="18" Height="18" Kind="FolderOpen" />
+                        </Button>
+                        <TextBox
+                            Margin="16,0,4,0"
+                            FontSize="13"
+                            PlaceholderText="{DynamicResource Ui89EBFB7A88CA}"
+                            Text="{Binding FFmpegFilePath}"
+                            Theme="{DynamicResource CompactTextBox}"
+                        />
                     </DockPanel>
 
                     <!--  Parallel limit  -->
                     <DockPanel
                         Margin="16,8"
                         LastChildFill="False"
-                        ToolTip.Tip="{DynamicResource Ui58713D8C5826}">
+                        ToolTip.Tip="{DynamicResource Ui58713D8C5826}"
+                    >
                         <TextBlock DockPanel.Dock="Left" Text="{DynamicResource Ui9A9162E581B7}" />
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <TextBlock Margin="10,0" Text="{Binding ParallelLimit}" />
@@ -174,7 +283,8 @@
                                 Maximum="10"
                                 Minimum="1"
                                 TickFrequency="1"
-                                Value="{Binding ParallelLimit}" />
+                                Value="{Binding ParallelLimit}"
+                            />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
@@ -190,6 +300,7 @@
             Content="{DynamicResource UiF13A1ED0CF3C}"
             IsCancel="True"
             IsDefault="True"
-            Theme="{DynamicResource MaterialOutlineButton}" />
+            Theme="{DynamicResource MaterialOutlineButton}"
+        />
     </Grid>
 </UserControl>

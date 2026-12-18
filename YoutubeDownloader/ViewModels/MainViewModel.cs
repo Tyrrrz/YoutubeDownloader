@@ -25,25 +25,58 @@ public partial class MainViewModel(
     private Task? _shutdown;
 
     [RelayCommand]
-    private async Task InitializeAsync()
+    private async Task InitializeAppAsync()
     {
         if (settingsService.PersistenceError is { } error)
             snackbarManager.Notify(Localization.Get(error));
-        if (!FFmpeg.IsAvailable())
-        {
-            var missing = viewModelManager.CreateMessageBoxViewModel(
-                Localization.Get("FFmpegMissing"),
-                Localization.Get("FFmpegMissingMessage"),
-                Localization.Get("DOWNLOAD"),
-                Localization.Get("CLOSE")
-            );
-            if (await dialogManager.ShowDialogAsync(missing) == true)
-                ProcessExtensions.StartShellExecute("https://ffmpeg.org/download.html");
+        if (settingsService.EffectiveFFmpegFilePath is null && !await EnsureFFmpegAsync())
             return;
-        }
         if (Program.IsDevelopmentBuild)
             snackbarManager.Notify(Localization.Get("DevelopmentBuild"));
         await CheckForUpdatesAsync(false);
+    }
+
+    private async Task<bool> EnsureFFmpegAsync()
+    {
+        var missing = viewModelManager.CreateMessageBoxViewModel(
+            Localization.Get("FFmpegMissing"),
+            Localization.Get("FFmpegMissingMessage"),
+            Localization.Get("DOWNLOAD"),
+            Localization.Get("CLOSE")
+        );
+
+        // If the user declined, open settings so that a custom FFmpeg path can be set
+        if (await dialogManager.ShowDialogAsync(missing) != true)
+        {
+            await dialogManager.ShowDialogAsync(viewModelManager.CreateSettingsViewModel());
+            return settingsService.EffectiveFFmpegFilePath is not null;
+        }
+
+        snackbarManager.Notify(Localization.Get("DownloadingFFmpeg"));
+        try
+        {
+            // The application directory may be read-only (e.g. a macOS app bundle),
+            // so FFmpeg is placed in the user's data directory instead
+            await FFmpeg.DownloadAsync(
+                Path.Combine(
+                    FFmpeg.UserDirectoryPath
+                        ?? Path.Combine(settingsService.DataDirectory, "FFmpeg"),
+                    FFmpeg.CliFileName
+                )
+            );
+            snackbarManager.Notify(Localization.Get("FFmpegDownloaded"));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            await dialogManager.ShowDialogAsync(
+                viewModelManager.CreateMessageBoxViewModel(
+                    Localization.Get("FFmpegDownloadFailed"),
+                    ex.Message
+                )
+            );
+            return false;
+        }
     }
 
     [RelayCommand]

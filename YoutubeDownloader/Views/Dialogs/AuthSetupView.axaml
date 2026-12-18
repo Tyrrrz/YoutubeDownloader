@@ -6,7 +6,8 @@
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     Height="450"
     MinWidth="450"
-    x:DataType="dialogs:AuthSetupViewModel">
+    x:DataType="dialogs:AuthSetupViewModel"
+>
     <Grid RowDefinitions="Auto,*,Auto">
         <!--  Title  -->
         <TextBlock
@@ -14,13 +15,15 @@
             Margin="16"
             FontSize="19"
             FontWeight="Light"
-            Text="{DynamicResource Ui66880D2D8216}" />
+            Text="{DynamicResource Ui66880D2D8216}"
+        />
 
         <!--  Content  -->
         <Border
             Grid.Row="1"
             BorderBrush="{DynamicResource MaterialDividerBrush}"
-            BorderThickness="0,1">
+            BorderThickness="0,1"
+        >
             <Panel>
                 <!--  Current auth status  -->
                 <StackPanel
@@ -28,32 +31,36 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     IsVisible="{Binding IsAuthenticated}"
-                    Orientation="Vertical">
+                    Orientation="Vertical"
+                    Spacing="16"
+                >
                     <materialIcons:MaterialIcon
                         Width="196"
                         Height="196"
                         HorizontalAlignment="Center"
                         Foreground="{DynamicResource MaterialDividerBrush}"
-                        Kind="AccountCheck" />
+                        Kind="AccountCheck"
+                    />
 
                     <TextBlock
                         HorizontalAlignment="Center"
                         FontSize="18"
                         TextAlignment="Center"
-                        TextWrapping="Wrap">
+                        TextWrapping="Wrap"
+                    >
                         <Run FontWeight="Light" Text="{DynamicResource Ui5ED1974CCF64}" />
                     </TextBlock>
 
                     <!--  Log out  -->
                     <Button
                         x:Name="LogOutButton"
-                        Margin="16"
                         HorizontalAlignment="Center"
                         Click="LogOutButton_OnClick"
                         Content="{DynamicResource Ui49616145514E}"
                         FontSize="18"
                         Foreground="{DynamicResource MaterialSecondaryMidBrush}"
-                        Theme="{DynamicResource MaterialFlatButton}" />
+                        Theme="{DynamicResource MaterialFlatButton}"
+                    />
                 </StackPanel>
 
                 <!--  Placeholder  -->
@@ -63,15 +70,18 @@
                     VerticalAlignment="Center"
                     FontSize="18"
                     IsVisible="{Binding !IsAuthenticated}"
-                    Text="{DynamicResource Ui47D2A515EF2F}" />
+                    Text="{DynamicResource Ui47D2A515EF2F}"
+                    TextWrapping="Wrap"
+                />
 
                 <!--  Browser  -->
-                <WebView
+                <NativeWebView
                     x:Name="WebBrowser"
                     IsVisible="{Binding !IsAuthenticated}"
+                    EnvironmentRequested="WebBrowser_OnEnvironmentRequested"
                     Loaded="WebBrowser_OnLoaded"
-                    NavigationStarting="WebBrowser_OnNavigationStarting"
-                    WebViewCreated="WebBrowser_OnWebViewCreated" />
+                    NavigationStarted="WebBrowser_OnNavigationStarted"
+                />
             </Panel>
         </Border>
 
@@ -84,6 +94,7 @@
             Content="{DynamicResource UiF13A1ED0CF3C}"
             IsCancel="True"
             IsDefault="True"
-            Theme="{DynamicResource MaterialOutlineButton}" />
+            Theme="{DynamicResource MaterialOutlineButton}"
+        />
     </Grid>
 </UserControl>

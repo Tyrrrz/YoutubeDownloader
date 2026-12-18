@@ -13,13 +13,14 @@
     x:DataType="viewModels:MainViewModel"
     Icon="/favicon.ico"
     RenderOptions.BitmapInterpolationMode="HighQuality"
-    WindowStartupLocation="CenterScreen">
+    WindowStartupLocation="CenterScreen"
+>
     <!--  Hack: dialog host animations mess up webview positioning, so need to disable them  -->
     <dialogHostAvalonia:DialogHost
         x:Name="DialogHost"
         CloseOnClickAway="False"
         DisableOpeningAnimation="True"
-        Loaded="DialogHost_OnLoaded">
+    >
         <materialStyles:SnackbarHost HostName="Root" SnackbarMaxCounts="3">
             <ContentControl Content="{Binding Dashboard}" />
         </materialStyles:SnackbarHost>

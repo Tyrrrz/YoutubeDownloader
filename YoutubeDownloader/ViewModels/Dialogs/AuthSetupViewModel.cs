@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -25,16 +25,28 @@ public class AuthSetupViewModel : DialogViewModelBase
         }
     }
 
-    public bool IsAuthenticated =>
-        Cookies?.Any() == true
-        &&
-        // None of the '__SECURE' cookies should be expired
-        Cookies
-            .Where(c => c.Name.StartsWith("__SECURE", StringComparison.OrdinalIgnoreCase))
-            .All(c =>
-                !c.Expired
-                && (c.Expires == DateTime.MinValue || c.Expires.ToUniversalTime() > DateTime.UtcNow)
+    public bool IsAuthenticated
+    {
+        get
+        {
+            if (Cookies is null)
+                return false;
+
+            // Leftover YouTube cookies are not a login session; require a '__SECURE' cookie.
+            var loginCookies = Cookies.Where(c =>
+                c.Name.StartsWith("__SECURE", StringComparison.OrdinalIgnoreCase)
             );
+
+            return loginCookies.Any()
+                && loginCookies.All(c =>
+                    !c.Expired
+                    && (
+                        c.Expires == DateTime.MinValue
+                        || c.Expires.ToUniversalTime() > DateTime.UtcNow
+                    )
+                );
+        }
+    }
 
     public AuthSetupViewModel(SettingsService settingsService)
     {

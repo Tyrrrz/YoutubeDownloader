@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text.Json;
 
@@ -53,12 +55,10 @@ public static class CookieVault
     [DllImport("kernel32.dll")]
     private static extern IntPtr LocalFree(IntPtr pointer);
 
-    private static byte[] Transform(byte[] bytes, bool protect)
+    private static byte[] Transform(byte[] bytes, bool protect, string vaultPath)
     {
         if (!OperatingSystem.IsWindows())
-            throw new PlatformNotSupportedException(
-                "Persistent authentication requires Windows user protection."
-            );
+            return protect ? Seal(bytes, vaultPath) : Unseal(bytes, vaultPath);
         var input = new Blob { Length = bytes.Length, Data = Marshal.AllocHGlobal(bytes.Length) };
         var output = new Blob();
         try
@@ -121,7 +121,7 @@ public static class CookieVault
         var temporary = path + ".tmp";
         try
         {
-            File.WriteAllBytes(temporary, Transform(bytes, true));
+            File.WriteAllBytes(temporary, Transform(bytes, true, path));
             File.Move(temporary, path, true);
         }
         finally
@@ -137,7 +137,17 @@ public static class CookieVault
             return null;
         if (new FileInfo(path).Length > 1024 * 1024)
             throw new IOException("Cookie vault is too large.");
-        var bytes = Transform(File.ReadAllBytes(path), false);
+        byte[] bytes;
+        try
+        {
+            bytes = Transform(File.ReadAllBytes(path), false, path);
+        }
+        catch (CryptographicException)
+        {
+            // The session was protected for another user, machine or key; treat it as signed out
+            File.Delete(path);
+            return null;
+        }
         try
         {
             return JsonSerializer
@@ -154,6 +164,175 @@ public static class CookieVault
         finally
         {
             CryptographicOperations.ZeroMemory(bytes);
+        }
+    }
+
+    // On macOS and Linux there is no DPAPI. The cookies are encrypted with AES-GCM using a
+    // random per-user key that is kept in the macOS Keychain when available, or otherwise in
+    // a key file next to the vault that only the current user can read.
+    private const string KeychainService = "io.github.MrHakan.YoutubeDownloader";
+    private const string KeychainAccount = "auth-vault-key";
+    private const int NonceSize = 12;
+    private const int TagSize = 16;
+
+    [UnsupportedOSPlatform("windows")]
+    private static byte[] Seal(byte[] bytes, string vaultPath)
+    {
+        var key = GetOrCreateKey(vaultPath, true)!;
+        try
+        {
+            var result = new byte[NonceSize + TagSize + bytes.Length];
+            RandomNumberGenerator.Fill(result.AsSpan(0, NonceSize));
+            using var aes = new AesGcm(key, TagSize);
+            aes.Encrypt(
+                result.AsSpan(0, NonceSize),
+                bytes,
+                result.AsSpan(NonceSize + TagSize),
+                result.AsSpan(NonceSize, TagSize)
+            );
+            return result;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(key);
+            CryptographicOperations.ZeroMemory(bytes);
+        }
+    }
+
+    [UnsupportedOSPlatform("windows")]
+    private static byte[] Unseal(byte[] bytes, string vaultPath)
+    {
+        if (bytes.Length < NonceSize + TagSize)
+            throw new CryptographicException("Cookie vault is corrupted.");
+        var key = GetOrCreateKey(vaultPath, false)
+            ?? throw new CryptographicException("Cookie vault key is missing.");
+        try
+        {
+            var result = new byte[bytes.Length - NonceSize - TagSize];
+            using var aes = new AesGcm(key, TagSize);
+            aes.Decrypt(
+                bytes.AsSpan(0, NonceSize),
+                bytes.AsSpan(NonceSize + TagSize),
+                bytes.AsSpan(NonceSize, TagSize),
+                result
+            );
+            return result;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(key);
+        }
+    }
+
+    [UnsupportedOSPlatform("windows")]
+    private static byte[]? GetOrCreateKey(string vaultPath, bool create)
+    {
+        if (OperatingSystem.IsMacOS())
+        {
+            if (
+                TryRunSecurity(
+                    ["find-generic-password", "-s", KeychainService, "-a", KeychainAccount, "-w"],
+                    out var stored
+                ) && TryParseKey(stored) is { } keychainKey
+            )
+                return keychainKey;
+
+            if (create)
+            {
+                var key = RandomNumberGenerator.GetBytes(32);
+                if (
+                    TryRunSecurity(
+                        [
+                            "add-generic-password",
+                            "-U",
+                            "-s",
+                            KeychainService,
+                            "-a",
+                            KeychainAccount,
+                            "-w",
+                            Convert.ToHexString(key),
+                        ],
+                        out _
+                    )
+                )
+                    return key;
+                CryptographicOperations.ZeroMemory(key);
+            }
+        }
+
+        var keyPath = Path.Combine(Path.GetDirectoryName(vaultPath)!, "auth.key");
+        if (File.Exists(keyPath) && TryParseKey(File.ReadAllText(keyPath)) is { } fileKey)
+            return fileKey;
+        if (!create)
+            return null;
+
+        var newKey = RandomNumberGenerator.GetBytes(32);
+        Directory.CreateDirectory(Path.GetDirectoryName(keyPath)!);
+        using (
+            var stream = new FileStream(
+                keyPath,
+                new FileStreamOptions
+                {
+                    Mode = FileMode.Create,
+                    Access = FileAccess.Write,
+                    UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite,
+                }
+            )
+        )
+        using (var writer = new StreamWriter(stream))
+            writer.Write(Convert.ToHexString(newKey));
+        File.SetUnixFileMode(keyPath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        return newKey;
+    }
+
+    private static byte[]? TryParseKey(string? value)
+    {
+        try
+        {
+            var key = Convert.FromHexString(value?.Trim() ?? "");
+            return key.Length == 32 ? key : null;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+
+    private static bool TryRunSecurity(string[] arguments, out string output)
+    {
+        output = "";
+        try
+        {
+            var startInfo = new ProcessStartInfo("/usr/bin/security")
+            {
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+            };
+            foreach (var argument in arguments)
+                startInfo.ArgumentList.Add(argument);
+            using var process = Process.Start(startInfo);
+            if (process is null)
+                return false;
+            // Read asynchronously so that a stuck process cannot block the caller
+            var stdout = process.StandardOutput.ReadToEndAsync();
+            _ = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(10_000))
+            {
+                process.Kill(true);
+                return false;
+            }
+            output = stdout.GetAwaiter().GetResult();
+            return process.ExitCode == 0;
+        }
+        catch (Exception ex)
+            when (ex
+                    is System.ComponentModel.Win32Exception
+                        or InvalidOperationException
+                        or IOException
+            )
+        {
+            return false;
         }
     }
 }

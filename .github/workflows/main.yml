@@ -21,16 +21,36 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest, macos-latest]
+
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
+
     permissions:
       contents: read
+
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - uses: actions/setup-dotnet@baa11fbfe1d6520db94683bd5c7a3818018e4309
-      - name: Offline regression tests
-        run: dotnet run --project YoutubeDownloader.Tests --configuration Release -p:CSharpier_Bypass=true -- ${{ matrix.os == 'windows-latest' && '--ui' || '' }}
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+
+      - name: Install virtual display
+        if: ${{ runner.os == 'Linux' }}
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+
+      # The interface check hosts the UI on a background thread, which AppKit does not allow,
+      # so on macOS the packaged app is started instead (see the pack job)
+      - name: Offline regression and interface tests
+        shell: bash
+        run: >
+          ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }}
+          dotnet run
+          --project YoutubeDownloader.Tests
+          --configuration Release
+          -p:CSharpier_Bypass=true
+          -- ${{ runner.os != 'macOS' && '--ui' || '' }}
 
   format:
     runs-on: ubuntu-latest
@@ -41,16 +61,17 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install .NET
-        uses: actions/setup-dotnet@baa11fbfe1d6520db94683bd5c7a3818018e4309 # v5.1.0
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
 
       # Build the project separately to discern between build and format errors
       - name: Build
         run: >
           dotnet build
           -p:CSharpier_Bypass=true
+          -p:DownloadFFmpeg=false
           --configuration Release
 
       - name: Verify formatting
@@ -89,18 +110,21 @@ jobs:
             artifact-name-base: YoutubeDownloader.Bare
 
     runs-on: ${{ startsWith(matrix.rid, 'win-') && 'windows-latest' || startsWith(matrix.rid, 'osx-') && 'macos-latest' || 'ubuntu-latest' }}
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     permissions:
       actions: write
       contents: read
 
+    env:
+      PACKAGE_NAME: ${{ matrix.artifact-name-base }}.${{ matrix.rid }}
+
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install .NET
-        uses: actions/setup-dotnet@baa11fbfe1d6520db94683bd5c7a3818018e4309 # v5.1.0
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
 
       - name: Publish app
         run: >
@@ -108,11 +132,33 @@ jobs:
           -p:Version=${{ github.ref_type == 'tag' && github.ref_name || format('999.9.9-ci-{0}', github.sha) }}
           -p:CSharpier_Bypass=true
           -p:DownloadFFmpeg=${{ matrix.bundle-ffmpeg }}
-          -p:PublishMacOSBundle=${{ startsWith(matrix.rid, 'osx-') }}
           --output YoutubeDownloader/bin/publish
           --configuration Release
           --runtime ${{ matrix.rid }}
           --self-contained
+
+      - name: Add macOS instructions
+        if: ${{ startsWith(matrix.rid, 'osx-') }}
+        run: |
+          cat > YoutubeDownloader/bin/publish/HOW_TO_RUN_ON_MACOS.txt <<'EOF'
+          macOS blocks apps downloaded from the internet that are not notarized by Apple
+          ("YoutubeDownloader is damaged" or "unidentified developer").
+
+          1. Move YoutubeDownloader.app to the Applications folder.
+          2. Open the Terminal app and run:
+               xattr -dr com.apple.quarantine /Applications/YoutubeDownloader.app
+          3. Open YoutubeDownloader normally.
+
+          ---
+
+          macOS, internetten indirilen ve Apple tarafından onaylanmamış uygulamaları engeller
+          ("YoutubeDownloader hasarlı" veya "tanımlanamayan geliştirici").
+
+          1. YoutubeDownloader.app'i Uygulamalar (Applications) klasörüne taşıyın.
+          2. Terminal uygulamasını açıp şu komutu çalıştırın:
+               xattr -dr com.apple.quarantine /Applications/YoutubeDownloader.app
+          3. YoutubeDownloader'ı normal şekilde açın.
+          EOF
 
       - name: Verify package
         run: >
@@ -120,11 +166,61 @@ jobs:
           -PublishDir YoutubeDownloader/bin/publish
           -ExpectedFFmpeg "${{ matrix.bundle-ffmpeg }}"
 
-      - name: Upload verified app binaries
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      - name: Check macOS code signatures
+        if: ${{ startsWith(matrix.rid, 'osx-') }}
+        working-directory: YoutubeDownloader/bin/publish/YoutubeDownloader.app/Contents/MacOS
+        run: |
+          for file in YoutubeDownloader ffmpeg *.dylib; do
+            [ -f "$file" ] || continue
+            codesign --verify --verbose=1 "$file"
+          done
+
+      - name: Create package (Windows)
+        if: ${{ startsWith(matrix.rid, 'win-') }}
+        shell: pwsh
+        working-directory: YoutubeDownloader/bin/publish
+        run: 7z a -tzip "../../../$env:PACKAGE_NAME.zip" .
+
+      - name: Create package (Unix)
+        if: ${{ !startsWith(matrix.rid, 'win-') }}
+        # Change into the publish directory to avoid including the directory itself in the archive.
+        # The archive is created here, rather than on another runner, to keep executable permissions.
+        working-directory: YoutubeDownloader/bin/publish
+        run: zip -r -y "../../../$PACKAGE_NAME.zip" .
+
+      - name: Start packaged macOS app
+        if: ${{ startsWith(matrix.rid, 'osx-') }}
+        run: |
+          if [ "${{ matrix.rid }}" = "osx-x64" ] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+            echo "::warning::Rosetta is not available on this runner; skipping the osx-x64 launch check."
+            exit 0
+          fi
+
+          smoke_dir="$RUNNER_TEMP/macos-smoke"
+          rm -rf "$smoke_dir"
+          mkdir -p "$smoke_dir/data"
+          unzip -q "$PACKAGE_NAME.zip" -d "$smoke_dir/package"
+
+          export YOUTUBEDOWNLOADER_SETTINGS_PATH="$smoke_dir/data/"
+          export YOUTUBEDOWNLOADER_ALLOW_AUTO_UPDATE=false
+          "$smoke_dir/package/YoutubeDownloader.app/Contents/MacOS/YoutubeDownloader" > "$smoke_dir/app.log" 2>&1 &
+          pid=$!
+
+          sleep 30
+          if ! kill -0 "$pid" 2>/dev/null; then
+            echo "::error::The packaged app exited during startup."
+            cat "$smoke_dir/app.log"
+            exit 1
+          fi
+
+          kill "$pid"
+          echo "The packaged app started and kept running."
+
+      - name: Upload package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.artifact-name-base }}.${{ matrix.rid }}
-          path: YoutubeDownloader/bin/publish
+          name: package-${{ env.PACKAGE_NAME }}
+          path: ${{ env.PACKAGE_NAME }}.zip
           if-no-files-found: error
 
   release:
@@ -136,14 +232,44 @@ jobs:
       - test
 
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     permissions:
+      actions: read
       contents: write
 
     steps:
       - name: Checkout release notes
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+
+      - name: Create checksums
+        working-directory: dist
+        run: |
+          for file in *.zip; do
+            sha256sum "$file" > "$file.sha256"
+          done
+          ls -la
+
+      - name: Extract release notes
+        run: |
+          awk -v version="## ${{ github.ref_name }}" '
+            $0 == version { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+
+          if [ ! -s release-notes.md ]; then
+            cp CHANGELOG.md release-notes.md
+          fi
+
+          cat release-notes.md
 
       - name: Create release
         env:
@@ -152,80 +278,18 @@ jobs:
           gh release create ${{ github.ref_name }}
           --repo ${{ github.event.repository.full_name }}
           --title ${{ github.ref_name }}
-          --notes-file CHANGELOG.md
+          --notes-file release-notes.md
           --draft
           --verify-tag
 
-  deploy:
-    needs: release
-
-    strategy:
-      matrix:
-        rid:
-          - win-arm64
-          - win-x86
-          - win-x64
-          - linux-arm64
-          # Linux x86 is not supported by .NET
-          # - linux-x86
-          - linux-x64
-          - osx-arm64
-          - osx-x64
-        bundle-ffmpeg:
-          - true
-          - false
-        include:
-          - bundle-ffmpeg: true
-            artifact-name-base: YoutubeDownloader
-          - bundle-ffmpeg: false
-            artifact-name-base: YoutubeDownloader.Bare
-
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    permissions:
-      actions: read
-      contents: write
-
-    steps:
-      - name: Download app binaries
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
-        with:
-          name: ${{ matrix.artifact-name-base }}.${{ matrix.rid }}
-          path: YoutubeDownloader/
-
-      - name: Set permissions
-        if: ${{ !startsWith(matrix.rid, 'win-') }}
-        run: |
-          [ -f YoutubeDownloader/YoutubeDownloader ] && chmod +x YoutubeDownloader/YoutubeDownloader || true
-          [ -f YoutubeDownloader/ffmpeg ] && chmod +x YoutubeDownloader/ffmpeg || true
-
-          # macOS bundle
-          [ -f YoutubeDownloader/YoutubeDownloader.app/Contents/MacOS/YoutubeDownloader ] && chmod +x YoutubeDownloader/YoutubeDownloader.app/Contents/MacOS/YoutubeDownloader || true
-          [ -f YoutubeDownloader/YoutubeDownloader.app/Contents/MacOS/ffmpeg ] && chmod +x YoutubeDownloader/YoutubeDownloader.app/Contents/MacOS/ffmpeg || true
-
-      - name: Create package
-        # Change into the artifacts directory to avoid including the directory itself in the zip archive
-        working-directory: YoutubeDownloader/
-        run: zip -r ../${{ matrix.artifact-name-base }}.${{ matrix.rid }}.zip .
-
-      - name: Upload release asset
+      - name: Upload release assets
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          sha256sum ${{ matrix.artifact-name-base }}.${{ matrix.rid }}.zip > ${{ matrix.artifact-name-base }}.${{ matrix.rid }}.zip.sha256
-          gh release upload ${{ github.ref_name }} \
-            ${{ matrix.artifact-name-base }}.${{ matrix.rid }}.zip \
-            ${{ matrix.artifact-name-base }}.${{ matrix.rid }}.zip.sha256 \
-            --repo ${{ github.event.repository.full_name }}
+        run: >
+          gh release upload ${{ github.ref_name }}
+          dist/*
+          --repo ${{ github.event.repository.full_name }}
 
-  publish:
-    needs: deploy
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
       - name: Publish completed release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -236,7 +300,7 @@ jobs:
           --latest
 
   notify:
-    needs: publish
+    needs: release
     if: ${{ github.repository == 'MrHakan/YoutubeDownloader' && vars.ENABLE_DISCORD_NOTIFICATIONS == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -246,7 +310,7 @@ jobs:
 
     steps:
       - name: Notify Discord
-        uses: tyrrrz/action-http-request@1dd7ad841a34b9299f3741f7c7399f9feefdfb08 # 1.1.3
+        uses: tyrrrz/action-http-request@110f1a0f0f7e91c3b2de349539249f4573c243fa # 1.1.5
         with:
           url: ${{ secrets.DISCORD_WEBHOOK }}
           method: POST

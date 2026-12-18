@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using YoutubeDownloader.Core.Downloading;
@@ -14,12 +15,14 @@ namespace YoutubeDownloader.ViewModels.Dialogs;
 public partial class SettingsViewModel : DialogViewModelBase
 {
     private readonly SettingsService _settingsService;
+    private readonly DialogManager? _dialogManager;
 
     private readonly DisposableCollector _eventRoot = new();
 
-    public SettingsViewModel(SettingsService settingsService)
+    public SettingsViewModel(SettingsService settingsService, DialogManager? dialogManager = null)
     {
         _settingsService = settingsService;
+        _dialogManager = dialogManager;
 
         _eventRoot.Add(_settingsService.WatchAllProperties(OnAllPropertiesChanged));
         SelectedProfile = Profiles[0];
@@ -110,6 +113,29 @@ public partial class SettingsViewModel : DialogViewModelBase
             _settingsService.SelectedProfileId = Profiles[0].Id;
         _settingsService.Save();
     }
+
+    public string? FFmpegFilePath
+    {
+        get => _settingsService.FFmpegFilePath;
+        set =>
+            _settingsService.FFmpegFilePath = string.IsNullOrWhiteSpace(value)
+                ? null
+                : value.Trim();
+    }
+
+    [RelayCommand]
+    private async Task BrowseFFmpegFilePathAsync()
+    {
+        if (_dialogManager is null)
+            return;
+
+        var path = await _dialogManager.PromptOpenFilePathAsync();
+        if (!string.IsNullOrWhiteSpace(path))
+            FFmpegFilePath = path;
+    }
+
+    [RelayCommand]
+    private void ResetFFmpegFilePath() => FFmpegFilePath = null;
 
     public ThemeVariant Theme
     {

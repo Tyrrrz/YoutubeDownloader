@@ -1,8 +1,9 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -30,7 +31,12 @@ public partial class DownloadSingleSetupViewModel(
     [ObservableProperty]
     public partial VideoDownloadOption? SelectedDownloadOption { get; set; }
 
-    [RelayCommand]
+    public override Task InitializeAsync()
+    {
+        Initialize();
+        return Task.CompletedTask;
+    }
+
     private void Initialize()
     {
         var profile = settingsService.Profiles.FirstOrDefault(p =>
@@ -43,10 +49,9 @@ public partial class DownloadSingleSetupViewModel(
                     profile.Quality
                 ).TryGetBestOption(AvailableDownloadOptions)
                 : null;
-        SelectedDownloadOption ??=
-            AvailableDownloadOptions?.FirstOrDefault(o =>
-                o.Container == settingsService.LastContainer
-            ) ?? AvailableDownloadOptions?.FirstOrDefault();
+        SelectedDownloadOption ??= AvailableDownloadOptions?.FirstOrDefault(o =>
+            o.Container == settingsService.LastContainer
+        ) ?? AvailableDownloadOptions?.FirstOrDefault();
     }
 
     [RelayCommand]

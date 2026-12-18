@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Input.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Gress;
@@ -149,8 +150,8 @@ public partial class DownloadViewModel : ViewModelBase
 
     private bool CanShowFile() =>
         Status == DownloadStatus.Completed
-        // This only works on Windows currently
-        && OperatingSystem.IsWindows();
+        // Revealing a file is supported by Windows Explorer and macOS Finder
+        && (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS());
 
     [RelayCommand(CanExecute = nameof(CanShowFile))]
     private async Task ShowFileAsync()
@@ -160,8 +161,12 @@ public partial class DownloadViewModel : ViewModelBase
 
         try
         {
-            // Navigate to the file in Windows Explorer
-            ProcessExtensions.Start("explorer", ["/select,", FilePath]);
+            if (OperatingSystem.IsMacOS())
+                // Reveal the file in Finder
+                ProcessExtensions.Start("open", ["-R", FilePath]);
+            else
+                // Navigate to the file in Windows Explorer
+                ProcessExtensions.Start("explorer", ["/select,", FilePath]);
         }
         catch (Exception ex)
         {

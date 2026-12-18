@@ -36,5 +36,5 @@ public partial class MainView : Window<MainViewModel>
     }
 
     private void DialogHost_OnLoaded(object? sender, RoutedEventArgs args) =>
-        DataContext.InitializeCommand.Execute(null);
+        DataContext.InitializeAppCommand.Execute(null);
 }
