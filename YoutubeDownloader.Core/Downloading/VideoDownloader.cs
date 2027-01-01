@@ -8,14 +8,57 @@ using Gress;
 using YoutubeDownloader.Core.Utils;
 using YoutubeExplode;
 using YoutubeExplode.Converter;
+using YoutubeExplode.Exceptions;
 using YoutubeExplode.Videos;
 using YoutubeExplode.Videos.ClosedCaptions;
+using YoutubeExplode.Videos.Streams;
 
 namespace YoutubeDownloader.Core.Downloading;
 
 public class VideoDownloader(IReadOnlyList<Cookie>? initialCookies = null) : IDisposable
 {
     private readonly YoutubeClient _youtube = new(Http.Client, initialCookies ?? []);
+    private readonly StreamManifestFallback _streamManifestFallback = new(Http.Client);
+
+    private async ValueTask<StreamManifest> GetStreamManifestAsync(
+        VideoId videoId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        try
+        {
+            return await _youtube.Videos.Streams.GetManifestAsync(videoId, cancellationToken);
+        }
+        // Some videos (e.g. videos made for kids) are only served through SABR by the
+        // clients used by YoutubeExplode. In that case it tries to fall back to a cipher-based
+        // client and fails because the current player no longer exposes a parsable cipher.
+        catch (YoutubeExplodeException ex)
+            when (ex.Message.Contains("cipher manifest", StringComparison.OrdinalIgnoreCase)
+                || ex.Message.Contains("playable streams", StringComparison.OrdinalIgnoreCase)
+            )
+        {
+            try
+            {
+                var fallbackManifest = await _streamManifestFallback.TryResolveAsync(
+                    videoId,
+                    cancellationToken
+                );
+
+                if (fallbackManifest is not null)
+                    return fallbackManifest;
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch
+            {
+                // Preserve the original error if the fallback also fails
+            }
+
+            throw;
+        }
+    }
 
     public async Task<IReadOnlyList<VideoDownloadOption>> GetDownloadOptionsAsync(
         VideoId videoId,
@@ -23,7 +66,7 @@ public class VideoDownloader(IReadOnlyList<Cookie>? initialCookies = null) : IDi
         CancellationToken cancellationToken = default
     )
     {
-        var manifest = await _youtube.Videos.Streams.GetManifestAsync(videoId, cancellationToken);
+        var manifest = await GetStreamManifestAsync(videoId, cancellationToken);
         return VideoDownloadOption.ResolveAll(manifest, includeLanguageSpecificAudioStreams);
     }
 
